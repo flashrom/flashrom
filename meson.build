@@ -160,6 +160,7 @@ endif
 if libcrypto.found() and not get_option('crypto').disabled()
     add_project_arguments('-DCONFIG_WITH_CRYPTO=1', language : 'c')
     deps += libcrypto
+    srcs += 'read_extended_crypto.c'
     # RPMC requires crypto; include it when not explicitly disabled
     if not get_option('rpmc').disabled()
         add_project_arguments('-DCONFIG_RPMC_ENABLED=1', language : 'c')

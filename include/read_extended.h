@@ -24,4 +24,16 @@
 int read_repeated(struct flashctx *flash, int count,
 			   unsigned char **result_buf, size_t *result_size);
 
+#if CONFIG_WITH_CRYPTO == 1
+/**
+ * Read a flash chip, compute its SHA256 digest, and optionally verify it.
+ *
+ * @param  flash        Flash chip context (must be probed).
+ * @param  expected_hex Expected digest as a 64-char lowercase hex string,
+ *                      or NULL to only print the digest.
+ * @return 0 on success or match, non-zero on read error or digest mismatch.
+ */
+int read_extended_sha256(struct flashctx *flash, const char *expected_hex);
+#endif /* CONFIG_WITH_CRYPTO */
+
 #endif /* __READ_EXTENDED_H__ */

@@ -250,6 +250,37 @@ void dummy_probe_and_read_repeated(void **state)
 	dummy_test_shutdown(flashctx, flashprog);
 }
 
+#if CONFIG_WITH_CRYPTO == 1
+void dummy_probe_and_checksum(void **state)
+{
+	(void) state; /* unused */
+
+	struct flashrom_programmer *flashprog = NULL;
+	struct flashrom_flashctx *flashctx = NULL;
+	assert_int_equal(0, flashrom_create_context(&flashctx));
+
+	dummy_test_init_and_probe(flashctx, flashprog);
+
+	/* SHA256 of the erased 16 MiB emulated chip (all 0xff) */
+	const char *erased = "dffab0dd410657cb30c7b2fd7f2586a4792e8472e58882b3532581f8111a646d";
+	const char *erased_upper = "DFFAB0DD410657CB30C7B2FD7F2586A4792E8472E58882B3532581F8111A646D";
+	const char *wrong = "0000000000000000000000000000000000000000000000000000000000000000";
+
+	printf("Testing read_extended_sha256 ...\n");
+	/* No expected digest: print only */
+	assert_int_equal(0, read_extended_sha256(flashctx, NULL));
+	/* Same digest in lower and upper case, the comparison ignores case */
+	assert_int_equal(0, read_extended_sha256(flashctx, erased));
+	assert_int_equal(0, read_extended_sha256(flashctx, erased_upper));
+	assert_int_not_equal(0, read_extended_sha256(flashctx, wrong));
+	printf("... read_extended_sha256 successful.\n");
+
+	dummy_test_shutdown(flashctx, flashprog);
+}
+#else
+	SKIP_TEST(dummy_probe_and_checksum)
+#endif /* CONFIG_WITH_CRYPTO */
+
 #else
 	SKIP_TEST(dummy_basic_lifecycle_test_success)
 	SKIP_TEST(dummy_probe_lifecycle_test_success)
@@ -268,4 +299,5 @@ void dummy_probe_and_read_repeated(void **state)
 	SKIP_TEST(dummy_probe_and_write)
 	SKIP_TEST(dummy_probe_and_erase)
 	SKIP_TEST(dummy_probe_and_read_repeated)
+	SKIP_TEST(dummy_probe_and_checksum)
 #endif /* CONFIG_DUMMY */
