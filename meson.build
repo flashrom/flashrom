@@ -141,7 +141,9 @@ libpci     = dependency('libpci', required : group_pci, version : '>=2.2.0',
 libusb1    = dependency('libusb-1.0', required : group_usb)
 libftdi1   = dependency('libftdi1', required : group_ftdi)
 libjaylink = dependency('libjaylink', required : group_jlink, version : '>=0.3.0')
-libcrypto = dependency('libcrypto', required : get_option('rpmc'), version : '>=3.0.0')
+libcrypto = dependency('libcrypto',
+        required : get_option('crypto').enabled() or get_option('rpmc').enabled(),
+        version : '>=3.0.0')
 
 # ECAM is supported in libpci after 3.13.0
 if libpci.version().version_compare('>=3.13.0')
@@ -150,11 +152,19 @@ else
     add_project_arguments('-DCONFIG_USE_LIBPCI_ECAM=0', language: 'c')
 endif
 
-# Support additional rpmc commands if libcrypto is installed
-if (get_option('rpmc').auto() or get_option('rpmc').enabled()) and libcrypto.found()
-    add_project_arguments('-DCONFIG_RPMC_ENABLED=1', language : 'c')
-    srcs += 'rpmc.c'
+if get_option('crypto').disabled() and get_option('rpmc').enabled()
+    error('rpmc requires the crypto option')
+endif
+
+# Enable cryptographic features (--checksum, RPMC) when libcrypto is available
+if libcrypto.found() and not get_option('crypto').disabled()
+    add_project_arguments('-DCONFIG_WITH_CRYPTO=1', language : 'c')
     deps += libcrypto
+    # RPMC requires crypto; include it when not explicitly disabled
+    if not get_option('rpmc').disabled()
+        add_project_arguments('-DCONFIG_RPMC_ENABLED=1', language : 'c')
+        srcs += 'rpmc.c'
+    endif
 endif
 
 # platform subdir should be built before programmers entries are processed
