@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2011  Stefan Tauner
  */
 
-#include "hwaccess_physmap.h"
+#include "hwaccess_mmio.h"
 #include "ich_descriptors.h"
 
 #include "log.h"

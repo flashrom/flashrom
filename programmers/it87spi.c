@@ -15,6 +15,7 @@
 #include <errno.h>
 #include "chipdrivers.h"
 #include "programmer.h"
+#include "hwaccess_mmio.h"
 #include "hwaccess_physmap.h"
 #include "platform/x86_io.h"
 #include "spi.h"

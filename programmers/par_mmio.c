@@ -5,7 +5,7 @@
 #include "par_mmio.h"
 #include "flash.h"
 #include "programmer.h"
-#include "hwaccess_physmap.h"
+#include "hwaccess_mmio.h"
 
 /*
  * par.data points at the driver's own data struct, not directly at a

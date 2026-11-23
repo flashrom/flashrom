@@ -10,6 +10,7 @@
 
 #include "platform/string.h"
 #include "flash.h"
+#include "hwaccess_mmio.h"
 #include "hwaccess_physmap.h"
 #include "log.h"
 #include <ctype.h>

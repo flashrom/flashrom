@@ -16,6 +16,7 @@
 #include "platform/string.h"
 #include "flash.h"
 #include "programmer.h"
+#include "hwaccess_mmio.h"
 #include "hwaccess_physmap.h"
 #include "pcidev.h"
 #include "helpers.h"
