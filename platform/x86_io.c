@@ -20,9 +20,11 @@
  *   - USE_LIBC_TARGET_FIRST
  *   - USE_ASM
  *
- * The platform specific code for getting I/O permissions consists of two
+ * The platform specific code for getting I/O permissions consists of three
  * functions. `platform_get_io_perms()` is called to get
  * permissions and `platform_release_io_perms()` is called for releasing those.
+ * `platform_print_io_perms_hint()` tells the user how to get them when
+ * `platform_get_io_perms()` fails.
  */
 
 #include <errno.h>
@@ -231,23 +233,11 @@ static int platform_release_io_perms(void *p)
 }
 #endif
 
-/**
- * @brief Get access to the x86 I/O ports
- *
- * This function abstracts the platform dependent function to get access to the
- * x86 I/O ports and musst be called before using IN[B/W/L] or OUT[B/W/L].
- * It registers a shutdown function to release those privileges.
- *
- * @return 0 on success, platform specific number on failure
+/*
+ * Tell the user how to get I/O port permissions on this platform.
  */
-int rget_io_perms(void)
+static void platform_print_io_perms_hint(void)
 {
-	if (platform_get_io_perms() == 0) {
-		register_shutdown(platform_release_io_perms, NULL);
-		return 0;
-	}
-
-	msg_perr("ERROR: Could not get I/O privileges (%s).\n", strerror(errno));
 #if defined(__linux__) && !defined(__ANDROID__)
 	if (getuid() != 0) {
 		msg_perr("Make sure you are running flashrom with root privileges.\n");
@@ -267,6 +257,26 @@ int rget_io_perms(void)
 #else
 	msg_perr("Make sure you are running flashrom with root privileges.\n");
 #endif
+}
+
+/**
+ * @brief Get access to the x86 I/O ports
+ *
+ * This function abstracts the platform dependent function to get access to the
+ * x86 I/O ports and musst be called before using IN[B/W/L] or OUT[B/W/L].
+ * It registers a shutdown function to release those privileges.
+ *
+ * @return 0 on success, platform specific number on failure
+ */
+int rget_io_perms(void)
+{
+	if (platform_get_io_perms() == 0) {
+		register_shutdown(platform_release_io_perms, NULL);
+		return 0;
+	}
+
+	msg_perr("ERROR: Could not get I/O privileges (%s).\n", strerror(errno));
+	platform_print_io_perms_hint();
 	return 1;
 }
 
