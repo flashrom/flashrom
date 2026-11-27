@@ -5,8 +5,31 @@ How to add a new programmer
 If you plan to add a new programmer, firstly double-check that
 none of the existing programmers works for you.
 
-If in doubt, you are welcome to start a thread on the mailing list,
-or join the real-time channel :doc:`/contact`.
+Important: Which programmers are not accepted
+=============================================
+
+A new programmer will not be accepted if it is:
+
+#. for hardware that is superseded: a newer or cheaper device that is already
+   supported does the same job, so the old one is only of collector interest
+   (being still available on marketplaces does not change that)
+#. for hardware that is too old: we definitely draw a hard line if it had end of life,
+   or effective end of life before flashrom project started (count this from Jan 2002)
+#. dependent on closed source components such as proprietary drivers,
+   libraries or firmware blobs, that users cannot build from source
+#. only partially working, for example if it cannot probe, read, erase and write
+   reliably, or needs hacks to avoid breaking other programmers
+#. without an author who has the hardware to test it and who commits to maintaining it
+
+Every programmer requires a maintenance effort for many years.
+
+We would rather not add into the tree something that nobody can test or fix.
+
+If in doubt whether your hardware qualifies, ask before writing code:
+start a thread on the mailing list, or join the real-time channel :doc:`/contact`.
+
+Checklist what to add
+=====================
 
 To add a new programmer, you will need to create a commit, test it, and send it for review.
 
