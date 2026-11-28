@@ -1428,7 +1428,8 @@ static void setup_progress_from_layout_and_diff(struct flashctx *flashctx,
 			for (offset = region->start; offset <= region->end; offset += page_size) {
 				const size_t len = min(page_size, region->end + 1 - offset);
 
-				if (need_erase(have, want, len, flashctx->chip->gran, ERASED_VALUE(flashctx)))
+				if (need_erase(have + offset, want + offset, len,
+					       flashctx->chip->gran, ERASED_VALUE(flashctx)))
 					total += len;
 			}
 		}
