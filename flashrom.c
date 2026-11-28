@@ -1409,13 +1409,13 @@ static void setup_progress_from_layout(struct flashctx *flashctx,
 static void setup_progress_from_layout_and_diff(struct flashctx *flashctx,
 						const void *have,
 						const void *want,
+						size_t erase_block_size,
 						enum flashrom_progress_stage stage)
 {
 	if (!flashctx->progress_callback && !flashctx->deprecated_progress_callback)
 		return;
 
 	const struct flashrom_layout *flash_layout = get_layout(flashctx);
-	const size_t page_size = flashctx->chip->page_size;
 
 	size_t total = 0;
 
@@ -1425,8 +1425,8 @@ static void setup_progress_from_layout_and_diff(struct flashctx *flashctx,
 
 		if (stage == FLASHROM_PROGRESS_ERASE) {
 			size_t offset;
-			for (offset = region->start; offset <= region->end; offset += page_size) {
-				const size_t len = min(page_size, region->end + 1 - offset);
+			for (offset = region->start; offset <= region->end; offset += erase_block_size) {
+				const size_t len = min(erase_block_size, region->end + 1 - offset);
 
 				if (need_erase(have + offset, want + offset, len,
 					       flashctx->chip->gran, ERASED_VALUE(flashctx)))
@@ -1511,7 +1511,9 @@ static int erase_by_layout(struct flashctx *const flashctx)
 	memset(newcontents, ERASED_VALUE(flashctx), flash_size);
 
 	setup_progress_from_layout(flashctx, FLASHROM_PROGRESS_READ);
-	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, FLASHROM_PROGRESS_ERASE);
+	const size_t erase_block_size = erase_layout->eraser->eraseblocks[0].size;
+	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, erase_block_size,
+					    FLASHROM_PROGRESS_ERASE);
 
 	const struct flashrom_layout *const flash_layout = get_layout(flashctx);
 	const struct romentry *entry = NULL;
@@ -1549,8 +1551,11 @@ static int write_by_layout(struct flashctx *const flashctx,
 	}
 
 	setup_progress_from_layout(flashctx, FLASHROM_PROGRESS_READ);
-	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, FLASHROM_PROGRESS_WRITE);
-	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, FLASHROM_PROGRESS_ERASE);
+	const size_t erase_block_size = erase_layout->eraser->eraseblocks[0].size;
+	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, erase_block_size,
+					    FLASHROM_PROGRESS_WRITE);
+	setup_progress_from_layout_and_diff(flashctx, curcontents, newcontents, erase_block_size,
+					    FLASHROM_PROGRESS_ERASE);
 
 	const struct romentry *entry = NULL;
 	while ((entry = layout_next_included(flash_layout, entry))) {
