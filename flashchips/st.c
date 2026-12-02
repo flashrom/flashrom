@@ -245,6 +245,37 @@
 
 	{
 		.vendor		= "ST",
+		.name		= "M35160",
+		.bustype	= BUS_SPI,
+		.manufacture_id	= ST_ID,
+		.model_id	= 0,	/* No JEDEC ID */
+		.total_size	= SIZE_2KiB,	/* 16 Kbit */
+		.page_size	= 32,
+		/*
+		 * The package is marked 160D0WQ. There is no probe function for this chip,
+		 * so it must be selected explicitly with -c M35160 --force.
+		 * It uses a 16-bit (2-byte) address (FEATURE_ADDR_2BYTE).
+		 */
+		.feature_bits	= FEATURE_ADDR_2BYTE,
+		/* probe: NA (no probe function). read verified on hardware. */
+		.tested		= { .probe = NA, .read = OK, .erase = BAD, .write = BAD, .wp = NT },
+		/*
+		 * The first 32 bytes are incremental registers. They are written with their own
+		 * instruction (WRINC) instead of a page write, which is not implemented.
+		 */
+		.write		= 0, /* TODO */
+		/*
+		 * The pinout is not the one of the usual 25xx and 95xxx SPI memories:
+		 * pin 1 is ground, 2 chip select, 4 data out, 6 clock, 7 data in and
+		 * 8 the supply. Do not place the chip in a programmer socket that is
+		 * wired for those memories. Tested with a 5 V supply.
+		 */
+		.read		= SPI_CHIP_READ,
+		.voltage	= {MV_4500, MV_5500},
+	},
+
+	{
+		.vendor		= "ST",
 		.name		= "M50FLW040A",
 		.bustype	= BUS_FWH | BUS_LPC, /* A/A Mux */
 		.manufacture_id	= ST_ID,

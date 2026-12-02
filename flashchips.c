@@ -31,6 +31,7 @@
 #define MV_5500		5500
 
 /* Chip sizes in KiB, the unit of .total_size */
+#define SIZE_2KiB	2
 #define SIZE_4KiB	4
 #define SIZE_32KiB	32
 #define SIZE_64KiB	64

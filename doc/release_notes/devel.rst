@@ -115,3 +115,28 @@ DOS support is removed
 flashrom no longer builds for DOS. The DJGPP target needed its own
 DPMI physical memory mapping, port I/O wrappers and delay loop, none of
 which was shared with any other platform or covered by CI.
+
+Chip model support added
+========================
+
+ST M35160
+---------
+
+The M35160 is a 16 Kbit (2 kB) SPI EEPROM with incremental registers. Its
+package is marked ``160D0WQ``. It has to be used in a different way than most
+SPI flash chips:
+
+* No probing / auto-detection. flashrom has no probe function for this
+  chip, so it must be selected explicitly on the command line and forced::
+
+      flashrom -p <programmer> -c M35160 --force -r backup.bin
+
+* Read only. The first 32 bytes are incremental registers, which are
+  written with their own instruction and only accept increasing values. This
+  is not implemented, so flashrom can read the chip but not write or erase it.
+  Reading has been verified on real hardware.
+
+* Pinout and supply. The pinout is not the one of the usual 25xx and 95xxx
+  SPI memories: pin 1 is ground, 2 chip select, 4 data out, 6 clock, 7 data in
+  and 8 the supply. Do not place the chip in a programmer socket that is wired
+  for those memories. The chip was tested with a 5 V supply.
