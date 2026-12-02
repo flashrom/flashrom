@@ -18,6 +18,15 @@ output is a terminal. Set the ``NO_COLOR`` environment variable to a non-empty
 value to disable it. The log file written by ``-o`` is never colored. Color
 output is not implemented on Windows.
 
+Forced reads use the regular read path
+--------------------------------------
+
+A forced read (``-f -r -c <chipname>``) now runs through the same code as any
+other read. Options that were silently ignored for it before, such as
+``--layout`` with ``--include`` and ``--progress``, now take effect. Operations
+that were silently skipped, such as the write protection options, are now
+rejected with an error, because a forced chip can only be read.
+
 Platform updates
 ================
 

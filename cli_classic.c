@@ -1097,6 +1097,7 @@ int main(int argc, char *argv[])
 	int ret = 0;
 	int all_matched_count = 0;
 	const char **all_matched_names = NULL;
+	bool forced_read = false;
 	time_t time_start = 0, time_end = 0;
 
 	struct flashctx *context = NULL; /* holds the active detected chip and other info */
@@ -1325,12 +1326,11 @@ int main(int argc, char *argv[])
 				goto out_shutdown;
 			}
 			msg_cwarn("IMPORTANT: Please note that forced reads most likely contain garbage.\n");
-			flashrom_flag_set(context, FLASHROM_FLAG_FORCE, options.force);
-			ret = do_read(context, options.filename);
+			forced_read = true;
+		} else {
+			ret = 1;
 			goto out_shutdown;
 		}
-		ret = 1;
-		goto out_shutdown;
 	} else if (!options.chip_to_probe) {
 		/* repeat for convenience when looking at foreign logs */
 		tempstr = flashbuses_to_text(context->chip->bustype);
@@ -1398,6 +1398,15 @@ int main(int argc, char *argv[])
 	if (options.read_repeated > 0 &&
 	    (options.read_it || options.write_it || options.erase_it || options.verify_it)) {
 		msg_gerr("Error: --read-repeated cannot be combined with read, write, erase, or verify.\n");
+		ret = 1;
+		goto out_shutdown;
+	}
+
+	/* A chip that was forced without being found can only be read. */
+	if (forced_read && (options.write_it || options.erase_it || options.verify_it ||
+			    options.extract_it || options.flash_name || options.flash_size ||
+			    options.read_repeated > 0 || any_wp_op || any_rpmc_op)) {
+		msg_gerr("Error: Only reading is allowed for a forced chip (-f -r -c).\n");
 		ret = 1;
 		goto out_shutdown;
 	}
