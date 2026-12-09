@@ -1296,7 +1296,7 @@ int main(int argc, char *argv[])
 		ret = 1;
 		goto out_shutdown;
 	} else if (!all_matched_count) {
-		msg_cinfo("No EEPROM/flash device found.\n");
+		msg_cwarn("No EEPROM/flash device found.\n");
 		if (!options.force || !options.chip_to_probe) {
 			msg_cinfo("Note: flashrom can never write if the flash chip isn't found "
 				  "automatically.\n");
@@ -1304,7 +1304,7 @@ int main(int argc, char *argv[])
 		if (options.force && options.read_it && options.chip_to_probe) {
 			struct registered_master *mst;
 			int compatible_masters = 0;
-			msg_cinfo("Force read (-f -r -c) requested, pretending the chip is there:\n");
+			msg_cwarn("Force read (-f -r -c) requested, pretending the chip is there:\n");
 			/* This loop just counts compatible controllers. */
 			for (j = 0; j < registered_master_count; j++) {
 				mst = &registered_masters[j];
@@ -1313,7 +1313,7 @@ int main(int argc, char *argv[])
 					compatible_masters++;
 			}
 			if (!compatible_masters) {
-				msg_cinfo("No compatible controller found for the requested flash chip.\n");
+				msg_cwarn("No compatible controller found for the requested flash chip.\n");
 				ret = 1;
 				goto out_shutdown;
 			}
@@ -1336,7 +1336,7 @@ int main(int argc, char *argv[])
 				ret = 1;
 				goto out_shutdown;
 			}
-			msg_cinfo("Please note that forced reads most likely contain garbage.\n");
+			msg_cwarn("IMPORTANT: Please note that forced reads most likely contain garbage.\n");
 			flashrom_flag_set(context, FLASHROM_FLAG_FORCE, options.force);
 			ret = do_read(context, options.filename);
 			goto out_shutdown;
