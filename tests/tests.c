@@ -20,6 +20,31 @@ void *not_null(void)
 	return (void *)MOCK_FD;
 }
 
+/*
+ * unittest_env.h redirects the dynamic memory allocations of all the files to
+ * these functions. They pass the location of the caller on to cmocka, so that
+ * its reports still point to the code that allocated the memory.
+ */
+void *unittest_malloc(size_t size, const char *file, int line)
+{
+	return _test_malloc(size, file, line);
+}
+
+void *unittest_realloc(void *ptr, size_t size, const char *file, int line)
+{
+	return _test_realloc(ptr, size, file, line);
+}
+
+void *unittest_calloc(size_t number_of_elements, size_t size, const char *file, int line)
+{
+	return _test_calloc(number_of_elements, size, file, line);
+}
+
+void unittest_free(void *ptr, const char *file, int line)
+{
+	_test_free(ptr, file, line);
+}
+
 /* Workaround for https://github.com/clibs/cmocka/issues/17 */
 char *__wrap_strdup(const char *s)
 {

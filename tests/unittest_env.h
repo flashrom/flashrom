@@ -13,11 +13,15 @@
  * https://api.cmocka.org/group__cmocka__alloc.html
  */
 
-extern void* _test_malloc(const size_t size, const char* file, const int line);
-extern void* _test_realloc(void *ptr, const size_t size, const char* file, const int line);
-extern void* _test_calloc(const size_t number_of_elements, const size_t size,
-                        const char* file, const int line);
-extern void _test_free(void* const ptr, const char* file, const int line);
+/*
+ * The cmocka allocation functions are not declared here, because the type of
+ * their line argument depends on the cmocka version. These functions forward
+ * to them from tests.c, which gets the prototypes from cmocka.h.
+ */
+void *unittest_malloc(size_t size, const char *file, int line);
+void *unittest_realloc(void *ptr, size_t size, const char *file, int line);
+void *unittest_calloc(size_t number_of_elements, size_t size, const char *file, int line);
+void unittest_free(void *ptr, const char *file, int line);
 
 #ifdef malloc
 #undef malloc
@@ -32,7 +36,7 @@ extern void _test_free(void* const ptr, const char* file, const int line);
 #undef free
 #endif
 
-#define malloc(size) _test_malloc(size, __FILE__, __LINE__)
-#define realloc(ptr, size) _test_realloc(ptr, size, __FILE__, __LINE__)
-#define calloc(num, size) _test_calloc(num, size, __FILE__, __LINE__)
-#define free(ptr) _test_free(ptr, __FILE__, __LINE__)
+#define malloc(size) unittest_malloc(size, __FILE__, __LINE__)
+#define realloc(ptr, size) unittest_realloc(ptr, size, __FILE__, __LINE__)
+#define calloc(num, size) unittest_calloc(num, size, __FILE__, __LINE__)
+#define free(ptr) unittest_free(ptr, __FILE__, __LINE__)

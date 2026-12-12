@@ -15,7 +15,7 @@
 #define assert_table(assertion, message, index, name)                                                          \
 	do {                                                                                                   \
 		if (!(assertion))                                                                              \
-			fail_msg(message " for index:%zu name:%s", (index), (name) ? (name) : "unknown");      \
+			fail_msg(message " for index:%u name:%s", (index), (name) ? (name) : "unknown");       \
 	} while (0)
 
 
@@ -23,7 +23,7 @@ void selfcheck_programmer_table(void **state)
 {
 	(void)state; /* unused */
 
-	size_t i;
+	unsigned int i;
 	for (i = 0; i < programmer_table_size; i++) {
 		const struct programmer_entry *const p = programmer_table[i];
 		assert_table(p, "programmer entry is null", i, "unknown");
@@ -47,7 +47,7 @@ void selfcheck_flashchips_table(void **state)
 {
 	(void)state; /* unused */
 
-	size_t i;
+	unsigned int i;
 	assert_true(flashchips_size > 1);
 	assert_true(flashchips[flashchips_size - 1].name == NULL);
 	for (i = 0; i < flashchips_size - 1; i++) {
@@ -67,7 +67,7 @@ void selfcheck_eraseblocks(void **state)
 
 	size_t chip_index;
 	for (chip_index = 0; chip_index < flashchips_size - 1; chip_index++) {
-		size_t i, j, k;
+		unsigned int i, j, k;
 		const struct flashchip *chip = &flashchips[chip_index];
 		unsigned int prev_eraseblock_count = chip->total_size * KiB;
 
@@ -79,12 +79,12 @@ void selfcheck_eraseblocks(void **state)
 			for (i = 0; i < NUM_ERASEREGIONS; i++) {
 				/* Blocks with zero size are bugs in flashchips.c. */
 				if (eraser.eraseblocks[i].count && !eraser.eraseblocks[i].size) {
-					fail_msg("Flash chip %s erase function %zu region %zu has size 0",
+					fail_msg("Flash chip %s erase function %u region %u has size 0",
 						 chip->name, k, i);
 				}
 				/* Blocks with zero count are bugs in flashchips.c. */
 				if (!eraser.eraseblocks[i].count && eraser.eraseblocks[i].size) {
-					fail_msg("Flash chip %s erase function %zu region %zu has count 0",
+					fail_msg("Flash chip %s erase function %u region %u has count 0",
 						 chip->name, k, i);
 				}
 				done += eraser.eraseblocks[i].count * eraser.eraseblocks[i].size;
@@ -92,7 +92,7 @@ void selfcheck_eraseblocks(void **state)
 			}
 			/* Empty eraseblock definition with erase function.  */
 			if (!done && eraser.block_erase) {
-				printf("Strange: Empty eraseblock definition with non-empty erase function chip %s function %zu. Not an error.\n",
+				printf("Strange: Empty eraseblock definition with non-empty erase function chip %s function %u. Not an error.\n",
 				       chip->name, k);
 			}
 
@@ -100,7 +100,7 @@ void selfcheck_eraseblocks(void **state)
 				continue;
 			if (done != chip->total_size * KiB) {
 				fail_msg(
-					"Flash chip %s erase function %zu region walking resulted in 0x%06x bytes total, expected 0x%06x bytes.",
+					"Flash chip %s erase function %u region walking resulted in 0x%06x bytes total, expected 0x%06x bytes.",
 					chip->name, k, done, chip->total_size * KiB);
 				assert_true(false);
 			}
@@ -113,12 +113,12 @@ void selfcheck_eraseblocks(void **state)
 			 */
 			for (j = k + 1; j < NUM_ERASEFUNCTIONS; j++) {
 				if (eraser.block_erase == chip->block_erasers[j].block_erase) {
-					fail_msg("Flash chip %s erase function %zu and %zu are identical.",
+					fail_msg("Flash chip %s erase function %u and %u are identical.",
 						 chip->name, k, j);
 				}
 			}
 			if (curr_eraseblock_count > prev_eraseblock_count) {
-				fail_msg("Flash chip %s erase function %zu is not in order", chip->name, k);
+				fail_msg("Flash chip %s erase function %u is not in order", chip->name, k);
 			}
 			prev_eraseblock_count = curr_eraseblock_count;
 		}
@@ -130,7 +130,7 @@ void selfcheck_board_matches_table(void **state)
 {
 	(void)state; /* unused */
 
-	size_t i;
+	unsigned int i;
 
 	assert_true(board_matches_size > 0);
 	assert_true(board_matches[board_matches_size - 1].vendor_name == NULL);
