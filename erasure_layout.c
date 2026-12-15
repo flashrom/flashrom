@@ -88,7 +88,7 @@ int create_erase_layout(struct flashctx *const flashctx, struct erase_layout **e
 	const size_t erasefn_count = count_usable_erasers(flashctx);
 	if (!erasefn_count) {
 		msg_gerr("No erase functions supported\n");
-		return 0;
+		return -1;
 	}
 
 	struct erase_layout *layout = calloc(erasefn_count, sizeof(struct erase_layout));
