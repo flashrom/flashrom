@@ -773,38 +773,26 @@ static unsigned int count_max_decode_exceedings(const struct flashctx *flash,
 	unsigned int limitexceeded = 0;
 	uint32_t size = flash->chip->total_size * KiB;
 	enum chipbustype buses = flash->mst->buses_supported & flash->chip->bustype;
+	const struct {
+		enum chipbustype bus;
+		uint32_t max_size;
+		const char *name;
+	} limits[] = {
+		{ BUS_PARALLEL, max_rom_decode_->parallel, "Parallel" },
+		{ BUS_LPC, max_rom_decode_->lpc, "LPC" },
+		{ BUS_FWH, max_rom_decode_->fwh, "FWH" },
+		{ BUS_SPI, max_rom_decode_->spi, "SPI" },
+	};
 
-	if ((buses & BUS_PARALLEL) && (max_rom_decode_->parallel < size)) {
+	for (size_t i = 0; i < ARRAY_SIZE(limits); i++) {
+		if (!(buses & limits[i].bus) || limits[i].max_size >= size)
+			continue;
 		limitexceeded++;
 		msg_pdbg("Chip size %"PRIu32" kB is bigger than supported "
 			 "size %"PRIu32" kB of chipset/board/programmer "
 			 "for %s interface, "
 			 "probe/read/erase/write may fail. ", size / KiB,
-			 max_rom_decode_->parallel / KiB, "Parallel");
-	}
-	if ((buses & BUS_LPC) && (max_rom_decode_->lpc < size)) {
-		limitexceeded++;
-		msg_pdbg("Chip size %"PRIu32" kB is bigger than supported "
-			 "size %"PRIu32" kB of chipset/board/programmer "
-			 "for %s interface, "
-			 "probe/read/erase/write may fail. ", size / KiB,
-			 max_rom_decode_->lpc / KiB, "LPC");
-	}
-	if ((buses & BUS_FWH) && (max_rom_decode_->fwh < size)) {
-		limitexceeded++;
-		msg_pdbg("Chip size %"PRIu32" kB is bigger than supported "
-			 "size %"PRIu32" kB of chipset/board/programmer "
-			 "for %s interface, "
-			 "probe/read/erase/write may fail. ", size / KiB,
-			 max_rom_decode_->fwh / KiB, "FWH");
-	}
-	if ((buses & BUS_SPI) && (max_rom_decode_->spi < size)) {
-		limitexceeded++;
-		msg_pdbg("Chip size %"PRIu32" kB is bigger than supported "
-			 "size %"PRIu32" kB of chipset/board/programmer "
-			 "for %s interface, "
-			 "probe/read/erase/write may fail. ", size / KiB,
-			 max_rom_decode_->spi / KiB, "SPI");
+			 limits[i].max_size / KiB, limits[i].name);
 	}
 	return limitexceeded;
 }
