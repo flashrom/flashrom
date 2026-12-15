@@ -10,6 +10,33 @@
 #include "log.h"
 #include <stdlib.h>
 
+static void print_ops_with_test_state(const struct flashchip *chip, enum test_state chip_test_state,
+				      const char *test_state_label)
+{
+	const struct {
+		enum test_state state;
+		const char *name;
+	} ops[] = {
+		{ chip->tested.probe, " PROBE" },
+		{ chip->tested.read, " READ" },
+		{ chip->tested.erase, " ERASE" },
+		{ chip->tested.write, " WRITE" },
+		{ chip->tested.wp, " WP" },
+	};
+	bool match_found = false;
+
+	for (size_t i = 0; i < ARRAY_SIZE(ops); i++) {
+		if (ops[i].state != chip_test_state)
+			continue;
+		if (!match_found)
+			msg_cinfo("This flash part has status %s for operations:", test_state_label);
+		match_found = true;
+		msg_cinfo("%s", ops[i].name);
+	}
+	if (match_found)
+		msg_cinfo("\n");
+}
+
 void print_chip_support_status(const struct flashchip *chip)
 {
 	if (chip->feature_bits & FEATURE_OTP) {
@@ -28,42 +55,8 @@ void print_chip_support_status(const struct flashchip *chip)
 	    (chip->tested.write == BAD) || (chip->tested.write == NT) ||
 	    (chip->tested.wp == BAD) || (chip->tested.wp == NT)){
 		msg_cinfo("===\n");
-		if ((chip->tested.probe == BAD) ||
-		    (chip->tested.read == BAD) ||
-		    (chip->tested.erase == BAD) ||
-		    (chip->tested.write == BAD) ||
-		    (chip->tested.wp == BAD)) {
-			msg_cinfo("This flash part has status NOT WORKING for operations:");
-			if (chip->tested.probe == BAD)
-				msg_cinfo(" PROBE");
-			if (chip->tested.read == BAD)
-				msg_cinfo(" READ");
-			if (chip->tested.erase == BAD)
-				msg_cinfo(" ERASE");
-			if (chip->tested.write == BAD)
-				msg_cinfo(" WRITE");
-			if (chip->tested.wp == BAD)
-				msg_cinfo(" WP");
-			msg_cinfo("\n");
-		}
-		if ((chip->tested.probe == NT) ||
-		    (chip->tested.read == NT) ||
-		    (chip->tested.erase == NT) ||
-		    (chip->tested.write == NT) ||
-		    (chip->tested.wp == NT)) {
-			msg_cinfo("This flash part has status UNTESTED for operations:");
-			if (chip->tested.probe == NT)
-				msg_cinfo(" PROBE");
-			if (chip->tested.read == NT)
-				msg_cinfo(" READ");
-			if (chip->tested.erase == NT)
-				msg_cinfo(" ERASE");
-			if (chip->tested.write == NT)
-				msg_cinfo(" WRITE");
-			if (chip->tested.wp == NT)
-				msg_cinfo(" WP");
-			msg_cinfo("\n");
-		}
+		print_ops_with_test_state(chip, BAD, "NOT WORKING");
+		print_ops_with_test_state(chip, NT, "UNTESTED");
 		msg_cinfo("The test status of this chip may have been updated in the latest development\n"
 			  "version of flashrom. If you are running the latest development version,\n"
 			  "please email a report to flashrom@flashrom.org if any of the above operations\n"
