@@ -100,14 +100,21 @@ static const struct dev_entry nics_intel_spi[] = {
 	{0},
 };
 
+static uint32_t nicintel_update_fla(struct nicintel_spi_data *data, uint32_t mask, uint32_t val)
+{
+	uint32_t tmp = pci_mmio_readl(data->spibar + FLA);
+
+	tmp &= ~mask;
+	tmp |= val;
+	pci_mmio_writel(tmp, data->spibar + FLA);
+	return tmp;
+}
+
 static void nicintel_request_spibus(void *spi_data)
 {
 	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
 
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp |= BIT(FL_REQ);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(data, 0, BIT(FL_REQ));
 
 	/* Wait until we are allowed to use the SPI bus. */
 	while (!(pci_mmio_readl(data->spibar + FLA) & BIT(FL_GNT))) ;
@@ -115,58 +122,27 @@ static void nicintel_request_spibus(void *spi_data)
 
 static void nicintel_release_spibus(void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
-
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_REQ);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(spi_data, BIT(FL_REQ), 0);
 }
 
 static void nicintel_bitbang_set_cs(int val, void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
-
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_CS);
-	tmp |= (val << FL_CS);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(spi_data, BIT(FL_CS), val << FL_CS);
 }
 
 static void nicintel_bitbang_set_sck(int val, void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
-
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_SCK);
-	tmp |= (val << FL_SCK);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(spi_data, BIT(FL_SCK), val << FL_SCK);
 }
 
 static void nicintel_bitbang_set_mosi(int val, void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
-
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_SI);
-	tmp |= (val << FL_SI);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(spi_data, BIT(FL_SI), val << FL_SI);
 }
 
 static void nicintel_bitbang_set_sck_set_mosi(int sck, int mosi, void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
-
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_SCK);
-	tmp &= ~BIT(FL_SI);
-	tmp |= (sck << FL_SCK);
-	tmp |= (mosi << FL_SI);
-	pci_mmio_writel(tmp, data->spibar + FLA);
+	nicintel_update_fla(spi_data, BIT(FL_SCK) | BIT(FL_SI), (sck << FL_SCK) | (mosi << FL_SI));
 }
 
 static int nicintel_bitbang_get_miso(void *spi_data)
@@ -181,13 +157,8 @@ static int nicintel_bitbang_get_miso(void *spi_data)
 
 static int nicintel_bitbang_set_sck_get_miso(int sck, void *spi_data)
 {
-	struct nicintel_spi_data *data = spi_data;
-	uint32_t tmp;
+	uint32_t tmp = nicintel_update_fla(spi_data, BIT(FL_SCK), sck << FL_SCK);
 
-	tmp = pci_mmio_readl(data->spibar + FLA);
-	tmp &= ~BIT(FL_SCK);
-	tmp |= (sck << FL_SCK);
-	pci_mmio_writel(tmp, data->spibar + FLA);
 	return (tmp >> FL_SO) & 0x1;
 }
 
