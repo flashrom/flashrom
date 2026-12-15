@@ -209,59 +209,30 @@ static int print_supported_chips(void)
 		for (i = curdevlen; i < maxchiplen; i++)
 			msg_ginfo(" ");
 
-		if (chip->tested.probe == OK)
-			msg_ginfo("P");
-		else if (chip->tested.probe == NA)
-			msg_ginfo("-");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.read == OK)
-			msg_ginfo("R");
-		else if (chip->tested.read == NA)
-			msg_ginfo("-");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.erase == OK)
-			msg_ginfo("E");
-		else if (chip->tested.erase == NA)
-			msg_ginfo("-");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.write == OK)
-			msg_ginfo("W");
-		else if (chip->tested.write == NA)
-			msg_ginfo("-");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.wp == OK)
-			msg_ginfo("B");
-		else if (chip->tested.wp == NA)
-			msg_ginfo("-");
-		else
-			msg_ginfo(" ");
+		const struct {
+			enum test_state state;
+			char letter;
+		} tested_ops[] = {
+			{ chip->tested.probe, 'P' },
+			{ chip->tested.read, 'R' },
+			{ chip->tested.erase, 'E' },
+			{ chip->tested.write, 'W' },
+			{ chip->tested.wp, 'B' },
+		};
+
+		for (size_t op = 0; op < ARRAY_SIZE(tested_ops); op++) {
+			if (tested_ops[op].state == OK)
+				msg_ginfo("%c", tested_ops[op].letter);
+			else if (tested_ops[op].state == NA)
+				msg_ginfo("-");
+			else
+				msg_ginfo(" ");
+		}
 		for (i = 0; i < border; i++)
 			msg_ginfo(" ");
 
-		if (chip->tested.probe == BAD)
-			msg_ginfo("P");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.read == BAD)
-			msg_ginfo("R");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.erase == BAD)
-			msg_ginfo("E");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.write == BAD)
-			msg_ginfo("W");
-		else
-			msg_ginfo(" ");
-		if (chip->tested.wp == BAD)
-			msg_ginfo("B");
-		else
-			msg_ginfo(" ");
+		for (size_t op = 0; op < ARRAY_SIZE(tested_ops); op++)
+			msg_ginfo("%c", tested_ops[op].state == BAD ? tested_ops[op].letter : ' ');
 		for (i = 0; i < border + 1; i++)
 			msg_ginfo(" ");
 
