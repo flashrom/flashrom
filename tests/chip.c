@@ -181,6 +181,20 @@ static const struct flashchip chip_no_erase = {
 	},
 };
 
+/* Chip without any usable erasers, erase and write cannot work for it,
+ * but read may work.
+ * Real-life example is SFDP-detected chip with missing erase info in SFDP headers,
+ * or if a programmer does not support some opcodes. */
+static const struct flashchip chip_no_erasers = {
+	.vendor		= "aklm&dummyflasher",
+	.total_size	= 16 * 1024,
+	.tested		= TEST_OK_PREW,
+	.read		= SPI_CHIP_READ,
+	.write		= SPI_CHIP_WRITE256,
+	.page_size	= 256,
+	.block_erasers  = {},
+};
+
 /* Chip with tested status known BAD for all operations, expected to fail chip_safety_check. */
 static const struct flashchip chip_bad = {
 	.vendor		= "aklm",
@@ -574,6 +588,115 @@ void write_chip_feature_no_erase_with_progress(void **state)
 	free(newcontents);
 }
 
+void chip_without_erasers_no_erase_no_write(void **state)
+{
+	(void) state; /* unused */
+
+	struct flashrom_flashctx flashctx = { 0 };
+	struct flashchip mock_chip = chip_no_erasers;
+	const uint32_t mock_chip_size = mock_chip.total_size * KiB;
+	const char *param_dup = "bus=spi,emulate=W25Q128FV";
+
+	setup_chip(&flashctx, &mock_chip, param_dup, NULL);
+
+	uint8_t *const newcontents = malloc(mock_chip_size);
+	assert_non_null(newcontents);
+	memset(newcontents, 0xaa, mock_chip_size);
+
+	printf("Trying erase...\n");
+	assert_int_equal(ERROR_FLASHROM_PREPARE_FLASH_ACCESS, flashrom_flash_erase(&flashctx));
+	printf("Erase failed as expected.\n");
+
+	printf("Trying write...\n");
+	assert_int_equal(ERROR_FLASHROM_PREPARE_FLASH_ACCESS,
+			flashrom_image_write(&flashctx, newcontents, mock_chip_size, NULL));
+	printf("Write failed as expected.\n");
+
+	teardown(&flashctx);
+
+	free(newcontents);
+}
+
+void chip_without_erasers_no_erase_no_write_with_progress(void **state)
+{
+	(void) state; /* unused */
+
+	struct flashrom_flashctx flashctx = { 0 };
+	struct flashchip mock_chip = chip_no_erasers;
+	const uint32_t mock_chip_size = mock_chip.total_size * KiB;
+	const char *param_dup = "bus=spi,emulate=W25Q128FV";
+
+	setup_chip(&flashctx, &mock_chip, param_dup, NULL);
+
+	uint8_t *const newcontents = malloc(mock_chip_size);
+	assert_non_null(newcontents);
+	memset(newcontents, 0xaa, mock_chip_size);
+
+	struct progress_user_data progress_user_data = {0};
+	flashrom_set_progress_callback_v2(&flashctx, progress_callback, &progress_user_data);
+
+	printf("Trying erase...\n");
+	assert_int_equal(ERROR_FLASHROM_PREPARE_FLASH_ACCESS, flashrom_flash_erase(&flashctx));
+	printf("Erase failed as expected.\n");
+
+	printf("Trying write...\n");
+	assert_int_equal(ERROR_FLASHROM_PREPARE_FLASH_ACCESS,
+			flashrom_image_write(&flashctx, newcontents, mock_chip_size, NULL));
+	printf("Write failed as expected.\n");
+
+	teardown(&flashctx);
+
+	free(newcontents);
+}
+
+void chip_without_erasers_read(void **state)
+{
+	(void) state; /* unused */
+
+	struct flashrom_flashctx flashctx = { 0 };
+	struct flashchip mock_chip = chip_no_erasers;
+	const uint32_t mock_chip_size = mock_chip.total_size * KiB;
+	const char *param_dup = "bus=spi,emulate=W25Q128FV";
+
+	setup_chip(&flashctx, &mock_chip, param_dup, NULL);
+
+	unsigned char *buf = calloc(mock_chip_size, sizeof(unsigned char));
+	assert_non_null(buf);
+
+	printf("Read chip operation started.\n");
+	assert_int_equal(0, flashrom_image_read(&flashctx, buf, mock_chip_size));
+	printf("Read chip operation done.\n");
+
+	teardown(&flashctx);
+
+	free(buf);
+}
+
+void chip_without_erasers_read_with_progress(void **state)
+{
+	(void) state; /* unused */
+
+	struct flashrom_flashctx flashctx = { 0 };
+	struct flashchip mock_chip = chip_no_erasers;
+	const uint32_t mock_chip_size = mock_chip.total_size * KiB;
+	const char *param_dup = "bus=spi,emulate=W25Q128FV";
+
+	setup_chip(&flashctx, &mock_chip, param_dup, NULL);
+
+	struct progress_user_data progress_user_data = {0};
+	flashrom_set_progress_callback_v2(&flashctx, progress_callback, &progress_user_data);
+
+	unsigned char *buf = calloc(mock_chip_size, sizeof(unsigned char));
+	assert_non_null(buf);
+
+	printf("Read chip operation started.\n");
+	assert_int_equal(0, flashrom_image_read(&flashctx, buf, mock_chip_size));
+	printf("Read chip operation done.\n");
+
+	teardown(&flashctx);
+
+	free(buf);
+}
 
 void write_nonaligned_region_with_dummyflasher_test_success(void **state)
 {
