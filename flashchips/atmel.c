@@ -1874,7 +1874,7 @@
 		/* granularity will be set by the probing function. */
 		.write		= SPI_WRITE_AT45DB,
 		.read		= SPI_READ_AT45DB, /* Fast read (0x0B) supported */
-		.voltage	= {MV_2300, MV_3600},
+		.voltage	= {MV_1700, MV_3600},
 	},
 
 	{
