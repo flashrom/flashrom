@@ -445,7 +445,7 @@
 
 	{
 		.vendor		= "GigaDevice",
-		.name		= "GD25LB256F/GD25LR256F",
+		.name		= "GD25LB256F/GD25LR256F/GD25LQ256H",
 		.bustype	= BUS_SPI,
 		.manufacture_id	= GIGADEVICE_ID,
 		.model_id	= GIGADEVICE_GD25LQ255E,
