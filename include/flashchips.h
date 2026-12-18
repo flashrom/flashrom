@@ -1040,6 +1040,16 @@
 #define TI_TMS29F002RT		0xB0
 #define TI_TMS29F002RB		0x34
 
+#define UCUN_ID			0xB3	/* UCUN Technology */
+#define UCUN_UC25LD10		0x6011	/* Same as UC25HQ10 */
+#define UCUN_UC25WD20		0x6012	/* Same as UC25HQ20 */
+#define UCUN_UC25HQ40		0x6013	/* Same as UC25WD40 */
+#define UCUN_UC25HQ80		0x6014	/* Same as UC25WQ80 */
+#define UCUN_UC25WQ16		0x6015
+#define UCUN_UC25HQ32		0x6016
+#define UCUN_UC25HQ64		0x6017
+#define UCUN_UC25IQ128		0x4018
+
 /*
  * W25X chips are SPI, first byte of device ID is memory type, second
  * byte of device ID is related to log(bitsize).

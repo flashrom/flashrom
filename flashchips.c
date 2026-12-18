@@ -114,6 +114,7 @@ const struct flashchip flashchips[] = {
 #include "flashchips/spansion.c"
 #include "flashchips/syncmos_mosel_vitelic.c"
 #include "flashchips/ti.c"
+#include "flashchips/ucun.c"
 #include "flashchips/winbond.c"
 #include "flashchips/xmc.c"
 #include "flashchips/xtx.c"
