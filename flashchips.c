@@ -91,6 +91,7 @@ const struct flashchip flashchips[] = {
 #include "flashchips/esi.c"
 #include "flashchips/esmt.c"
 #include "flashchips/eon.c"
+#include "flashchips/fidelix.c"
 #include "flashchips/fudan.c"
 #include "flashchips/fujitsu.c"
 #include "flashchips/gigadevice.c"

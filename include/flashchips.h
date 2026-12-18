@@ -340,6 +340,8 @@
 #define FIDELIX_FM25Q16		0x3215	/* Same as FM25S16 (which is apparently single I/O only) */
 #define FIDELIX_FM25Q32		0x3216
 #define FIDELIX_FM25Q64		0x3217
+#define FIDELIX_FM25M64C	0x4317
+#define FIDELIX_FM25M4AA	0x4218	/* Same as FM25M4SA */
 
 #define FUDAN_ID		0x7F7F7F7F7F7F7FA1	/* Shanghai Fudan Microelectronics resides in bank 8 */
 #define FUDAN_ID_NOPREFIX	0xA1	/* Fudan, missing 0x7F prefix */
