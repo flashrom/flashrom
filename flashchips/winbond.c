@@ -858,7 +858,7 @@
 
 	{
 		.vendor		= "Winbond",
-		.name		= "W25Q32BW/W25Q32CW/W25Q32DW",
+		.name		= "W25Q32CW/W25Q32DW",
 		.bustype	= BUS_SPI,
 		.manufacture_id	= WINBOND_NEX_ID,
 		.model_id	= WINBOND_NEX_W25Q32_W,
