@@ -444,7 +444,7 @@
 
 	{
 		.vendor		= "Macronix",
-		.name		= "MX25L1605D/MX25L1608D/MX25L1673E",
+		.name		= "MX25L1605D/MX25L1608D",
 		.bustype	= BUS_SPI,
 		.manufacture_id	= MACRONIX_ID,
 		.model_id	= MACRONIX_MX25L1605,
@@ -515,7 +515,7 @@
 
 	{
 		.vendor		= "Macronix",
-		.name		= "MX25L1633E",
+		.name		= "MX25L1633E/MX25L1673E",
 		.bustype	= BUS_SPI,
 		.manufacture_id	= MACRONIX_ID,
 		.model_id	= MACRONIX_MX25L1635D,
