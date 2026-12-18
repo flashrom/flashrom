@@ -198,7 +198,7 @@
 		.unlock		= SPI_DISABLE_BLOCKPROTECT_AT2X_GLOBAL_UNPROTECT,
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
-		.voltage	= {MV_1600, MV_2000}, /* Datasheet says range is 1.65-1.95 V. XXXX verify data @seuros */
+		.voltage	= {MV_1650, MV_1950},
 	},
 
 	{
