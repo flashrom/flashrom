@@ -104,6 +104,7 @@ const struct flashchip flashchips[] = {
 #include "flashchips/micron.c"
 #include "flashchips/mosel_vitelic.c"
 #include "flashchips/nantronics.c"
+#include "flashchips/paragon.c"
 #include "flashchips/pmc.c"
 #include "flashchips/puya.c"
 #include "flashchips/sst.c"

@@ -655,6 +655,11 @@
 #define NANTRONICS_N25S80		0x3014
 #define NANTRONICS_N25S16		0x3015
 
+#define PARAGON_ID		0xE0	/* Paragon Technology */
+#define PARAGON_PN25F08		0x4014
+#define PARAGON_PN25F16		0x4015
+#define PARAGON_PN25F32		0x4016
+
 /*
  * Programmable Micro Corp is listed in JEP106W in bank 2, so it should
  * have a 0x7F continuation code prefix.
