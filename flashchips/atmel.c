@@ -1017,7 +1017,7 @@
 		.unlock		= SPI_DISABLE_BLOCKPROTECT_BP4_SRWD,
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
-		.voltage	= {MV_1700, MV_2000},
+		.voltage	= {MV_2700, MV_3600},
 	},
 
 	{
