@@ -1756,14 +1756,14 @@
 		.name		= "AT45DB321E",
 		.bustype	= BUS_SPI,
 		.manufacture_id	= ATMEL_ID,
-		.model_id	= ATMEL_AT45DB321C,
+		.model_id	= ATMEL_AT45DB321D, /* Same JEDEC ID, distinguished by EDI */
 		.total_size	= SIZE_4MiB, /* or 4224, determined from status register */
 		.page_size	= 512, /* or 528, determined from status register */
 		/* does not support EWSR nor WREN and has no writable status register bits whatsoever */
 		/* OTP: 128B total, 64B pre-programmed; read 0x77; write 0x9B */
 		.feature_bits	= FEATURE_OTP,
 		.tested		= TEST_UNTESTED,
-		.probe		= PROBE_SPI_AT45DB,
+		.probe		= PROBE_SPI_AT45DB_E,
 		.probe_timing	= TIMING_ZERO,
 		.block_erasers	=
 		{
