@@ -86,6 +86,7 @@ const struct flashchip flashchips[] = {
 #include "flashchips/boya_bohong.c"
 #include "flashchips/bright.c"
 #include "flashchips/catalyst.c"
+#include "flashchips/dosilicon.c"
 #include "flashchips/ene.c"
 #include "flashchips/esi.c"
 #include "flashchips/esmt.c"

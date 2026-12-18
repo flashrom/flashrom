@@ -219,6 +219,13 @@
 #define CATALYST_ID		0x31	/* Catalyst */
 #define CATALYST_CAT28F512	0xB8
 
+#define DOSILICON_ID		0xE5	/* Dosilicon */
+#define DOSILICON_DS25Q64A	0x3117
+#define DOSILICON_DS25Q4AA	0x3118
+#define DOSILICON_DS25M64E	0x4117
+#define DOSILICON_DS25M4AE	0x4118
+#define DOSILICON_DS25M4AB	0x4218
+
 #define ESMT_ID			0x8C	/* Elite Semiconductor Memory Technology (ESMT) / EFST Elite Flash Storage */
 #define ESMT_F25L008A		0x2014
 #define ESMT_F25L32PA		0x2016
