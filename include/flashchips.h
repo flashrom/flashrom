@@ -390,6 +390,14 @@
 #define FUJITSU_MBM29LV160BE	0x49	/* 16 b mode 0x2249 */
 #define FUJITSU_MBM29LV160TE	0xC4	/* 16 b mode 0x22C4 */
 
+#define GIANTEC_ID		0xC4	/* Giantec Semiconductor */
+#define GIANTEC_GT25Q20		0x6012	/* Same as GT25D20E */
+#define GIANTEC_GT25Q40		0x4013
+#define GIANTEC_GT25Q80		0x6014
+#define GIANTEC_GT25Q16		0x6015
+#define GIANTEC_GT25Q32		0x6016
+#define GIANTEC_GT25Q64		0x6017
+
 #define GIGADEVICE_ID		0xC8	/* GigaDevice */
 #define GIGADEVICE_GD25T80	0x3114
 #define GIGADEVICE_GD25Q512	0x4010
