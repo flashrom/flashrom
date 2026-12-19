@@ -263,13 +263,16 @@
 
 #define ESMT_ID			0x8C	/* Elite Semiconductor Memory Technology (ESMT) / EFST Elite Flash Storage */
 #define ESMT_F25L008A		0x2014
+#define ESMT_F25L016A		0x2015	/* Same as F25L16PA */
 #define ESMT_F25L32PA		0x2016
 #define ESMT_F25D08QA		0x2534
+#define ESMT_F25L04PA		0x3013	/* Same as F25S04PA */
 #define ESMT_F25L16QA2S		0x4015
 #define ESMT_F25L32QA		0x4016
 #define ESMT_F25L32QA2S		0x4116
 #define ESMT_F25L64QA		0x4117
 #define ESMT_F25L128QA		0x4118
+#define ESMT_F25L04UA		0x8C8C
 #define ESMT_F49B002UA		0x00
 
 /*
