@@ -98,6 +98,8 @@
 		.write		= SPI_CHIP_WRITE256, /* Multi I/O supported */
 		.read		= SPI_CHIP_READ, /* Fast read (0x0B) and multi I/O supported */
 		.voltage	= {MV_1700, MV_2000},
+		/* SFDP: JESD216B basic table of 16 double words */
+		.sfdp		= { .bfpt_dwords = 16 },
 	},
 
 	{

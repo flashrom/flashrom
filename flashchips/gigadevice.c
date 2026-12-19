@@ -99,6 +99,8 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
 		.voltage	= {MV_1650, MV_2000},
+		/* Lacks SFDP, unlike the GD25LE20 and GD25LQ20 sharing its ID */
+		.sfdp		= { .support = SFDP_UNSUPPORTED },
 	},
 
 	{
@@ -120,6 +122,7 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
 		.voltage	= {MV_1650, MV_2000},
+		.sfdp		= { .support = SFDP_SUPPORTED },
 	},
 
 	{

@@ -142,6 +142,8 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ, /* Fast read (0x0B) supported */
 		.voltage	= {MV_2700, MV_3600},
+		/* Predates SFDP, unlike the later parts sharing its ID */
+		.sfdp		= { .support = SFDP_UNSUPPORTED },
 	},
 
 	{

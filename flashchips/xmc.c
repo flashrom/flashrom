@@ -67,6 +67,8 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
 		.voltage	= {MV_2700, MV_3600},
+		/* SFDP tells it apart from M45PE80 sharing its ID */
+		.sfdp		= { .support = SFDP_SUPPORTED },
 	},
 
 	{

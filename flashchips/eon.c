@@ -1613,6 +1613,8 @@
 			.tb     = {STATUS1, 5, RW}, /* Called BP3 in datasheet, acts like TB */
 		},
 		.decode_range	= DECODE_RANGE_SPI25,
+		/* SFDP: status register block protect bits are non-volatile */
+		.sfdp		= { .match = { {1, BIT(3), 0} } },
 	},
 
 	{
@@ -1654,6 +1656,8 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
 		.voltage	= {MV_2700, MV_3600},
+		/* SFDP: status register block protect bits are volatile */
+		.sfdp		= { .match = { {1, BIT(3), BIT(3)} } },
 	},
 
 	{
@@ -1699,6 +1703,8 @@
 			.tb     = {STATUS1, 5, RW}, /* Called BP3 in datasheet, acts like TB */
 		},
 		.decode_range	= DECODE_RANGE_SPI25_64K_BLOCK,
+		/* SFDP: JESD216 basic table of 9 double words */
+		.sfdp		= { .bfpt_dwords = 9 },
 	},
 
 	{
@@ -1740,6 +1746,8 @@
 		.write		= SPI_CHIP_WRITE256,
 		.read		= SPI_CHIP_READ,
 		.voltage	= {MV_2700, MV_3600},
+		/* SFDP: JESD216B basic table of 16 double words */
+		.sfdp		= { .bfpt_dwords = 16 },
 	},
 
 	{

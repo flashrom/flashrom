@@ -663,6 +663,8 @@
 			.cmp    = {STATUS2, 6, RW},
 		},
 		.decode_range	= DECODE_RANGE_SPI25,
+		/* JESD216A or later, W25Q256FV predates it */
+		.sfdp		= { .rev_min = 0x05, .rev_max = 0xff },
 	},
 
 	{
@@ -1725,6 +1727,8 @@
 			.cmp    = {STATUS2, 6, RW},
 		},
 		.decode_range	= DECODE_RANGE_SPI25,
+		/* JESD216F or later, unlike the W25Q80BV and W25Q80DV */
+		.sfdp		= { .rev_min = 0x0a, .rev_max = 0xff },
 	},
 
 	{

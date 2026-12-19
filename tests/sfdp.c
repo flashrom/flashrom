@@ -895,3 +895,42 @@ void sfdp_check_chip_fingerprint(void **state)
 	chip.sfdp.match[1] = (struct sfdp_dword_match){ .dword = 10, .mask = 0, .value = 0 };
 	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
 }
+
+static int find_chip(const char *name)
+{
+	for (unsigned int i = 0; i < flashchips_size - 1; i++) {
+		if (!strcmp(flashchips[i].name, name))
+			return i;
+	}
+	fail_msg("Chip %s not found", name);
+	return -1;
+}
+
+/* The MX25L6406E table, 8 MiB like EN25QH64, without its vendor table and with the given length */
+static int run_en25qh64_select(uint8_t dwords)
+{
+	uint8_t data[sizeof(sfdp_mx25l6406e)];
+	const int candidates[] = { find_chip("EN25QH64"), find_chip("EN25QH64A") };
+	struct emu_chip emu = { .data = data, .len = sizeof(data) };
+	struct registered_master mst = {
+		.buses_supported = BUS_SPI,
+		.spi.command = emu_spi_command,
+		.spi.data = &emu,
+	};
+	struct flashctx flash = { .mst = &mst };
+
+	memcpy(data, sfdp_mx25l6406e, sizeof(data));
+	data[6] = 0;
+	data[11] = dwords;
+	return sfdp_select_chip(&flash, candidates, ARRAY_SIZE(candidates));
+}
+
+void sfdp_select_chip_by_table_length(void **state)
+{
+	(void) state; /* unused */
+
+	assert_int_equal(find_chip("EN25QH64"), run_en25qh64_select(9));
+	assert_int_equal(find_chip("EN25QH64A"), run_en25qh64_select(16));
+	/* A length neither definition expects leaves the choice to the user */
+	assert_int_equal(-1, run_en25qh64_select(15));
+}

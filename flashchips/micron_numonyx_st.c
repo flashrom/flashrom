@@ -820,6 +820,8 @@
 		.write		= SPI_CHIP_WRITE256, /* Page write (similar to PP but allows 0->1 changes) */
 		.read		= SPI_CHIP_READ, /* Fast read (0x0B) supported */
 		.voltage	= {MV_2700, MV_3600},
+		/* Predates SFDP, unlike XM25QH80B sharing its ID */
+		.sfdp		= { .support = SFDP_UNSUPPORTED },
 	},
 
 	{
@@ -860,6 +862,8 @@
 		.write		= SPI_CHIP_WRITE256, /* Multi I/O supported */
 		.read		= SPI_CHIP_READ, /* Fast read (0x0B) and multi I/O supported */
 		.voltage	= {MV_1700, MV_2000},
+		/* SFDP: JESD216 basic table of 9 double words */
+		.sfdp		= { .bfpt_dwords = 9 },
 	},
 
 	{

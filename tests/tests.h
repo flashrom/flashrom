@@ -82,6 +82,7 @@ void sfdp_summary_unknown_revision(void **state);
 void sfdp_check_chip_support(void **state);
 void sfdp_check_chip_revision(void **state);
 void sfdp_check_chip_fingerprint(void **state);
+void sfdp_select_chip_by_table_length(void **state);
 
 /* probe_spi.c */
 void probe_jedec_rdid3_fixed_chipname(void **state);

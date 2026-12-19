@@ -560,6 +560,7 @@ int main(int argc, char *argv[])
 		cmocka_unit_test(sfdp_check_chip_support),
 		cmocka_unit_test(sfdp_check_chip_revision),
 		cmocka_unit_test(sfdp_check_chip_fingerprint),
+		cmocka_unit_test(sfdp_select_chip_by_table_length),
 	};
 	ret |= cmocka_run_group_tests_name("sfdp.c tests", sfdp_tests, NULL, NULL);
 
