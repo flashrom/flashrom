@@ -38,6 +38,8 @@
 #define PROBE_COUNT_JEDEC_ST_M95_RDID	1
 #define PROBE_COUNT_JEDEC_RDID_6	1
 #define PROBE_COUNT_JEDEC_SFDP		2
+/* Several matches let SFDP choose, which reads the signature once more */
+#define PROBE_COUNT_JEDEC_SFDP_SELECT	(PROBE_COUNT_JEDEC_SFDP + 2)
 
 /*
  * This number represents how many times in total a probing opcode is sent to a SPI chip,
@@ -491,7 +493,7 @@ void probe_jedec_rdid4_try_all_flashchips(void **state)
 	// probing functions are using cache.
 	assert_true((probe_io_state.counter >= PROBE_COUNT_ALL_SPI_OPCODES)
 		       && (probe_io_state.counter <= flashchips_size));
-	assert_int_equal(PROBE_COUNT_JEDEC_SFDP, probe_io_state.sfdp_counter);
+	assert_int_equal(PROBE_COUNT_JEDEC_SFDP_SELECT, probe_io_state.sfdp_counter);
 	assert_int_equal(0, probe_io_state.non_spi25_cmd_counter);
 }
 

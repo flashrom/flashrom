@@ -392,6 +392,15 @@ int flashrom_flash_probe_v2(struct flashrom_flashctx *flashctx,
 	int startchip = 0;
 	unsigned int all_matched_count = 0; // start with no match found
 	const char **matched_names = calloc(flashchips_size + 1, sizeof(char*));
+	int *matched_chips = calloc(flashchips_size + 1, sizeof(*matched_chips));
+	bool single_master = true;
+
+	if (!matched_names || !matched_chips) {
+		free(matched_names);
+		free(matched_chips);
+		*all_matched_names = NULL;
+		return -1;
+	}
 
 	for (int i = 0; i < registered_master_count; i++) {
 		startchip = 0;
@@ -404,6 +413,9 @@ int flashrom_flash_probe_v2(struct flashrom_flashctx *flashctx,
 				break;
 
 			matched_names[all_matched_count] = context_for_probing->chip->name;
+			matched_chips[all_matched_count] = startchip;
+			if (context_for_probing->mst != flashctx->mst)
+				single_master = false;
 			all_matched_count++;
 			startchip++;
 
@@ -414,6 +426,37 @@ int flashrom_flash_probe_v2(struct flashrom_flashctx *flashctx,
 			}
 		}
 	}
+
+	/* Several definitions share the detected ID: let SFDP pick one */
+	if (all_matched_count > 1 && single_master && startchip != ERROR_FLASHROM_PROBE_INTERNAL_ERROR) {
+		int pick = sfdp_select_chip(flashctx, matched_chips, all_matched_count);
+
+		if (pick >= 0 && pick != matched_chips[0]) {
+			struct flashrom_flashctx picked_flashctx = { 0, };
+
+			if (probe_flash(flashctx->mst, pick, &picked_flashctx, 0, flashchips[pick].name) == pick) {
+				flashrom_layout_release(flashctx->default_layout);
+				free(flashctx->chip);
+				flashctx->chip = picked_flashctx.chip;
+				flashctx->default_layout = picked_flashctx.default_layout;
+			} else {
+				msg_cwarn("Probing \"%s\" again failed, keeping every matching definition.\n",
+					  flashchips[pick].name);
+				flashrom_layout_release(picked_flashctx.default_layout);
+				free(picked_flashctx.chip);
+				pick = -1;
+			}
+		}
+		if (pick >= 0) {
+			msg_cinfo("SFDP selects \"%s\" among definitions sharing its ID:", flashchips[pick].name);
+			for (unsigned int i = 0; i < all_matched_count; i++)
+				msg_cinfo(" \"%s\"", matched_names[i]);
+			msg_cinfo(".\n");
+			matched_names[0] = flashchips[pick].name;
+			all_matched_count = 1;
+		}
+	}
+	free(matched_chips);
 
 	matched_names[all_matched_count] = NULL;
 	matched_names = realloc(matched_names, (all_matched_count + 1) * sizeof(char*));

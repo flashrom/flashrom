@@ -1387,6 +1387,53 @@ notfound:
 	return chip - flashchips;
 }
 
+/* Picks the definition that the chip's SFDP supports among several sharing its ID, -1 when SFDP leaves several */
+int sfdp_select_chip(struct flashctx *flash, const int *candidates, unsigned int count)
+{
+	struct sfdp_summary summary;
+	unsigned int confirmed_count = 0, neutral_count = 0;
+	int confirmed = -1, neutral = -1;
+
+	if (!(flash->mst->buses_supported & BUS_SPI))
+		return -1;
+	for (unsigned int i = 0; i < count; i++) {
+		const struct flashchip *chip = &flashchips[candidates[i]];
+		if (!(chip->bustype & BUS_SPI) ||
+		    chip->manufacture_id != flashchips[candidates[0]].manufacture_id ||
+		    chip->model_id != flashchips[candidates[0]].model_id)
+			return -1;
+	}
+
+	if (sfdp_read_summary(flash, &summary))
+		return -1;
+
+	for (unsigned int i = 0; i < count; i++) {
+		const struct flashchip *chip = &flashchips[candidates[i]];
+		switch (sfdp_check_chip(chip, &summary)) {
+		case SFDP_CONFIRMS:
+			msg_cdbg("SFDP confirms \"%s\".\n", chip->name);
+			confirmed = candidates[i];
+			confirmed_count++;
+			break;
+		case SFDP_NEUTRAL:
+			msg_cdbg("SFDP fits \"%s\".\n", chip->name);
+			neutral = candidates[i];
+			neutral_count++;
+			break;
+		case SFDP_CONTRADICTS:
+			msg_cdbg("SFDP rules out \"%s\".\n", chip->name);
+			break;
+		}
+	}
+
+	/* A matching fingerprint outranks definitions that carry none */
+	if (confirmed_count == 1)
+		return confirmed;
+	if (confirmed_count == 0 && neutral_count == 1)
+		return neutral;
+	return -1;
+}
+
 static void setup_progress_from_layout(struct flashctx *flashctx,
 				       enum flashrom_progress_stage stage)
 {
