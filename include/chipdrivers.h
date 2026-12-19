@@ -55,6 +55,29 @@ void spi_prettyprint_status_register_bit(uint8_t status, int bit);
 /* sfdp.c */
 int probe_spi_sfdp(struct flashctx *flash);
 
+/* Longest JEDEC basic flash parameter table defined by JESD216H */
+#define SFDP_BFPT_MAX_DWORDS	23
+
+/* Raw SFDP facts used to tell apart chips that share a JEDEC ID */
+struct sfdp_summary {
+	bool present;
+	/* SFDP header minor revision */
+	uint8_t rev_minor;
+	/* Length the table advertises, of which bfpt holds the first SFDP_BFPT_MAX_DWORDS */
+	uint8_t bfpt_dwords;
+	uint32_t bfpt[SFDP_BFPT_MAX_DWORDS];
+};
+
+enum sfdp_verdict {
+	SFDP_CONTRADICTS,	/* SFDP from the chip contradicts the definition, they are incompatible */
+	SFDP_NEUTRAL,		/* SFDP from the chip fits the definition, which has no fingerprint to confirm */
+	SFDP_CONFIRMS,		/* SFDP from the chip matches the fingerprint of the definition */
+};
+
+/* Returns 0 with present unset for a chip without SFDP, nonzero when reading the SFDP fails */
+int sfdp_read_summary(struct flashctx *flash, struct sfdp_summary *summary);
+enum sfdp_verdict sfdp_check_chip(const struct flashchip *chip, const struct sfdp_summary *summary);
+
 /* opaque.c */
 int probe_opaque(struct flashctx *flash);
 int read_opaque(struct flashctx *flash, uint8_t *buf, unsigned int start, unsigned int len);

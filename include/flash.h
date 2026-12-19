@@ -194,6 +194,9 @@ enum write_granularity {
  */
 #define FEATURE_ADDR_2BYTE	BIT(28)
 
+/* Masked double word rules per SFDP fingerprint */
+#define SFDP_MAX_MATCHES	4
+
 #define ERASED_VALUE(flash)	(((flash)->chip->feature_bits & FEATURE_ERASED_ZERO) ? 0x00 : 0xff)
 #define UNERASED_VALUE(flash)	(((flash)->chip->feature_bits & FEATURE_ERASED_ZERO) ? 0xff : 0x00)
 
@@ -618,6 +621,30 @@ struct flashchip {
 		unsigned int polling_short_delay_write_counter_us;
 		unsigned int polling_long_delay_write_counter_us;
 	} rpmc_ctx;
+
+	/* Expected SFDP contents, used to pick among definitions sharing a JEDEC ID */
+	struct sfdp_fingerprint {
+		enum sfdp_support {
+			SFDP_UNSPECIFIED = 0,
+			SFDP_UNSUPPORTED,
+			SFDP_SUPPORTED,
+		} support;
+
+		/* Length of the JEDEC basic flash parameter table in double words, 0 for any */
+		uint8_t bfpt_dwords;
+
+		/* Inclusive range of the SFDP header minor revision, checked when rev_max is set */
+		uint8_t rev_min;
+		uint8_t rev_max;
+
+		/* Masked double word values of the basic flash parameter table */
+		struct sfdp_dword_match {
+			/* 1-based double word index, 0 ends the list */
+			uint8_t dword;
+			uint32_t mask;
+			uint32_t value;
+		} match[SFDP_MAX_MATCHES];
+	} sfdp;
 };
 
 typedef int (*chip_restore_fn_cb_t)(struct flashctx *flash, void *data);

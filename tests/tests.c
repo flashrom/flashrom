@@ -554,6 +554,12 @@ int main(int argc, char *argv[])
 		cmocka_unit_test(sfdp_4ba_erasers_missing_dword_ignored),
 		cmocka_unit_test(sfdp_no_signature_rejected),
 		cmocka_unit_test(sfdp_unknown_major_revision_rejected),
+		cmocka_unit_test(sfdp_summary_test_success),
+		cmocka_unit_test(sfdp_summary_no_signature),
+		cmocka_unit_test(sfdp_summary_unknown_revision),
+		cmocka_unit_test(sfdp_check_chip_support),
+		cmocka_unit_test(sfdp_check_chip_revision),
+		cmocka_unit_test(sfdp_check_chip_fingerprint),
 	};
 	ret |= cmocka_run_group_tests_name("sfdp.c tests", sfdp_tests, NULL, NULL);
 

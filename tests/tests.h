@@ -76,6 +76,12 @@ void sfdp_4ba_erasers_test_success(void **state);
 void sfdp_4ba_erasers_missing_dword_ignored(void **state);
 void sfdp_no_signature_rejected(void **state);
 void sfdp_unknown_major_revision_rejected(void **state);
+void sfdp_summary_test_success(void **state);
+void sfdp_summary_no_signature(void **state);
+void sfdp_summary_unknown_revision(void **state);
+void sfdp_check_chip_support(void **state);
+void sfdp_check_chip_revision(void **state);
+void sfdp_check_chip_fingerprint(void **state);
 
 /* probe_spi.c */
 void probe_jedec_rdid3_fixed_chipname(void **state);

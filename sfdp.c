@@ -669,3 +669,87 @@ cleanup_hdrs:
 	free(hbuf);
 	return ret;
 }
+
+static uint32_t sfdp_le32(const uint8_t *buf)
+{
+	return buf[0] | (buf[1] << 8) | (buf[2] << 16) | ((uint32_t)buf[3] << 24);
+}
+
+int sfdp_read_summary(struct flashctx *flash, struct sfdp_summary *summary)
+{
+	uint8_t hdr[16];
+	uint8_t bfpt[4 * SFDP_BFPT_MAX_DWORDS];
+	unsigned int stored;
+	uint32_t ptp;
+
+	memset(summary, 0, sizeof(*summary));
+
+	if (spi_sfdp_read_sfdp(flash, 0x00, hdr, 4))
+		return 1;
+	if (sfdp_le32(hdr) != 0x50444653)
+		return 0;
+
+	/* Revision, NPH and the mandatory first parameter header, which must be the JEDEC basic table 1.x */
+	if (spi_sfdp_read_sfdp(flash, 0x04, hdr + 4, sizeof(hdr) - 4) ||
+	    hdr[5] != 0x01 || hdr[8] != 0x00 || hdr[10] != 0x01 || (hdr[11] < 9 && hdr[11] != 4))
+		return 1;
+
+	summary->rev_minor = hdr[4];
+	summary->bfpt_dwords = hdr[11];
+	stored = min(hdr[11], SFDP_BFPT_MAX_DWORDS);
+	ptp = hdr[12] | (hdr[13] << 8) | (hdr[14] << 16);
+	if (spi_sfdp_read_sfdp(flash, ptp, bfpt, stored * 4))
+		return 1;
+
+	summary->present = true;
+	for (unsigned int i = 0; i < stored; i++)
+		summary->bfpt[i] = sfdp_le32(&bfpt[4 * i]);
+
+	msg_cdbg2("SFDP revision 1.%u, basic flash parameter table has %u double words.\n",
+		  summary->rev_minor, summary->bfpt_dwords);
+	return 0;
+}
+
+enum sfdp_verdict sfdp_check_chip(const struct flashchip *chip, const struct sfdp_summary *summary)
+{
+	const struct sfdp_fingerprint *fp = &chip->sfdp;
+	bool specific = false;
+
+	if (!summary->present)
+		return fp->support == SFDP_SUPPORTED ? SFDP_CONTRADICTS :
+		       fp->support == SFDP_UNSUPPORTED ? SFDP_CONFIRMS : SFDP_NEUTRAL;
+
+	if (fp->support == SFDP_UNSUPPORTED)
+		return SFDP_CONTRADICTS;
+	specific |= fp->support == SFDP_SUPPORTED;
+
+	/* Density in bits: bits minus one below 4 Gbit, else a power of two */
+	const uint32_t density = summary->bfpt[1];
+	const uint32_t exponent = density & ~BIT(31);
+	const uint64_t bits = !(density & BIT(31)) ? (uint64_t)density + 1 :
+			      exponent < 64 ? 1ULL << exponent : 0;
+	if (bits / 8 != (uint64_t)chip->total_size * KiB)
+		return SFDP_CONTRADICTS;
+
+	if (fp->rev_max) {
+		if (summary->rev_minor < fp->rev_min || summary->rev_minor > fp->rev_max)
+			return SFDP_CONTRADICTS;
+		specific = true;
+	}
+
+	if (fp->bfpt_dwords) {
+		if (fp->bfpt_dwords != summary->bfpt_dwords)
+			return SFDP_CONTRADICTS;
+		specific = true;
+	}
+
+	for (unsigned int i = 0; i < SFDP_MAX_MATCHES && fp->match[i].dword; i++) {
+		const struct sfdp_dword_match *m = &fp->match[i];
+		if (m->dword > min(summary->bfpt_dwords, SFDP_BFPT_MAX_DWORDS) ||
+		    (summary->bfpt[m->dword - 1] & m->mask) != m->value)
+			return SFDP_CONTRADICTS;
+		specific = true;
+	}
+
+	return specific ? SFDP_CONFIRMS : SFDP_NEUTRAL;
+}

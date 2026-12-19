@@ -781,3 +781,117 @@ void sfdp_unknown_major_revision_rejected(void **state)
 	data[5] = 0x02;
 	assert_int_equal(0, run_sfdp_probe(&chip, data, sizeof(data)));
 }
+
+static int run_sfdp_summary(const uint8_t *data, size_t len, struct sfdp_summary *summary)
+{
+	struct emu_chip emu = { .data = data, .len = len };
+	struct registered_master mst = {
+		.buses_supported = BUS_SPI,
+		.spi.command = emu_spi_command,
+		.spi.data = &emu,
+	};
+	struct flashctx flash = { .mst = &mst };
+
+	return sfdp_read_summary(&flash, summary);
+}
+
+void sfdp_summary_test_success(void **state)
+{
+	(void) state; /* unused */
+	struct sfdp_summary summary;
+
+	assert_int_equal(0, run_sfdp_summary(sfdp_mx25l6406e, sizeof(sfdp_mx25l6406e), &summary));
+	assert_true(summary.present);
+	assert_int_equal(9, summary.bfpt_dwords);
+	assert_int_equal(0xff8120e5, summary.bfpt[0]);
+	assert_int_equal(0x03ffffff, summary.bfpt[1]);
+	assert_int_equal(0xd810200c, summary.bfpt[7]);
+}
+
+/* A signature with an unreadable table leaves the choice to the user */
+void sfdp_summary_unknown_revision(void **state)
+{
+	(void) state; /* unused */
+	struct sfdp_summary summary;
+	uint8_t data[sizeof(sfdp_mx25l6406e)];
+
+	memcpy(data, sfdp_mx25l6406e, sizeof(data));
+	data[5] = 0x02;
+	assert_int_equal(1, run_sfdp_summary(data, sizeof(data), &summary));
+	assert_false(summary.present);
+}
+
+void sfdp_summary_no_signature(void **state)
+{
+	(void) state; /* unused */
+	struct sfdp_summary summary;
+	const uint8_t blank[0x40] = { 0 };
+
+	assert_int_equal(0, run_sfdp_summary(blank, sizeof(blank), &summary));
+	assert_false(summary.present);
+}
+
+static const struct sfdp_summary summary_8mib = {
+	.present = true,
+	.bfpt_dwords = 9,
+	.bfpt = { 0xff8120e5, 0x03ffffff },
+};
+
+void sfdp_check_chip_support(void **state)
+{
+	(void) state; /* unused */
+	const struct sfdp_summary none = { 0 };
+	struct flashchip chip = { .total_size = 8 * KiB };
+
+	assert_int_equal(SFDP_NEUTRAL, sfdp_check_chip(&chip, &none));
+	assert_int_equal(SFDP_NEUTRAL, sfdp_check_chip(&chip, &summary_8mib));
+	chip.total_size = 4 * KiB;
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
+	chip.total_size = 8 * KiB;
+
+	chip.sfdp.support = SFDP_UNSUPPORTED;
+	assert_int_equal(SFDP_CONFIRMS, sfdp_check_chip(&chip, &none));
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
+
+	chip.sfdp.support = SFDP_SUPPORTED;
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &none));
+	assert_int_equal(SFDP_CONFIRMS, sfdp_check_chip(&chip, &summary_8mib));
+}
+
+void sfdp_check_chip_revision(void **state)
+{
+	(void) state; /* unused */
+	struct sfdp_summary summary = summary_8mib;
+	struct flashchip chip = {
+		.total_size = 8 * KiB,
+		.sfdp = { .rev_min = 0x05, .rev_max = 0x09 },
+	};
+
+	summary.rev_minor = 0x05;
+	assert_int_equal(SFDP_CONFIRMS, sfdp_check_chip(&chip, &summary));
+	summary.rev_minor = 0x0a;
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary));
+}
+
+void sfdp_check_chip_fingerprint(void **state)
+{
+	(void) state; /* unused */
+	struct flashchip chip = {
+		.total_size = 8 * KiB,
+		.sfdp = { .bfpt_dwords = 9 },
+	};
+
+	assert_int_equal(SFDP_CONFIRMS, sfdp_check_chip(&chip, &summary_8mib));
+	chip.sfdp.bfpt_dwords = 16;
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
+
+	chip.sfdp.bfpt_dwords = 0;
+	chip.sfdp.match[0] = (struct sfdp_dword_match){ .dword = 1, .mask = BIT(21), .value = 0 };
+	assert_int_equal(SFDP_CONFIRMS, sfdp_check_chip(&chip, &summary_8mib));
+	chip.sfdp.match[1] = (struct sfdp_dword_match){ .dword = 1, .mask = BIT(22), .value = BIT(22) };
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
+
+	/* A double word past the end of the table cannot match */
+	chip.sfdp.match[1] = (struct sfdp_dword_match){ .dword = 10, .mask = 0, .value = 0 };
+	assert_int_equal(SFDP_CONTRADICTS, sfdp_check_chip(&chip, &summary_8mib));
+}
