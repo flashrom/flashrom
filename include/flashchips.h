@@ -1224,8 +1224,22 @@
  */
 #define ZBIT_ID			0x0E	/* Zbit Semiconductor, Inc. */
 #define ZBIT_ID_NOPREFIX	0x5E	/* Zbit, missing 0x7F prefix */
+#define ZBIT_ZB25D40C		0x3213
+#define ZBIT_ZB25D80C		0x3214
+#define ZBIT_Z25WQ20A		0x3412
+#define ZBIT_Z25WQ40A		0x3413	/* Same as ZB25WQ40A */
+#define ZBIT_ZB25WQ80A		0x3414
+#define ZBIT_ZB25WD40C		0x3613
 #define ZBIT_ZB25VQ16		0x4015
+#define ZBIT_ZB25VQ16E		0x4015
 #define ZBIT_ZB25VQ32E		0x4016
+#define ZBIT_ZB25VQ64		0x4017	/* Same as ZB25VQ64A, ZB25VQ64C and ZB25VQ64D */
+#define ZBIT_ZB25VQ128		0x4018	/* Same as ZB25VQ128E */
+#define ZBIT_ZB25LQ16B		0x5015
+#define ZBIT_ZB25LQ128C		0x5018
+#define ZBIT_ZB25VQ80		0x6014	/* Same as ZB25VQ80A */
+#define ZBIT_ZB25VQ16A		0x6015
+#define ZBIT_ZB25VQ128D		0x8018
 
 #define ZETTA_ID		0xBA	/* Zetta Device */
 #define ZETTA_ZD25D20		0x2012
