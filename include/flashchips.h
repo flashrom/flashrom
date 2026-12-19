@@ -1233,8 +1233,20 @@
 
 #define XTX_ID			0x0B	/* XTX Technology Limited */
 #define XTX_XT25F02E		0x4012
+#define XTX_XT25F04D		0x4013
+#define XTX_XT25F08F		0x4014	/* Same as XT25F08F-01 */
+#define XTX_XT25F16F_S		0x4015
+#define XTX_XT25F32F		0x4016	/* Same as XT25F32B-S, XT25F32F-01 and XT25F32F-S */
 #define XTX_XT25F64B		0x4017
 #define XTX_XT25F128B		0x4018
+#define XTX_XT25W04D		0x6013
+#define XTX_XT25Q16F		0x6015
+#define XTX_XT25Q64F		0x6017
+#define XTX_XT25Q128F		0x6018	/* Same as XT25Q128F-W and XT25BQ128F */
+#define XTX_XT25W32F		0x6516
+#define XTX_XTD25W02A		0x7412
+#define XTX_XTD25W04A		0x7513	/* Configurable as 0x6013 */
+#define XTX_XTD25W64A		0x7517
 
 /*
  * In the datasheet, Table 7.4 Manufacturer and Device Identification (ZB25VQ16)
