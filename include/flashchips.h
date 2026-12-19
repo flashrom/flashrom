@@ -738,6 +738,9 @@
 #define PMC_PM25LV040		0x7E	/* Same as PM25LD040(C), but the latter supports more features. */
 #define PMC_PM25LV080B		0x13
 #define PMC_PM25LV016B		0x14
+#define PMC_PM25WD020		0x32
+#define PMC_PM25WD040		0x33
+#define PMC_PM25WQ080		0x54
 #define PMC_PM29F002T		0x1D
 #define PMC_PM29F002B		0x2D
 #define PMC_PM39LV512		0x1B	/* Same as IS39LV512 */
