@@ -7,10 +7,8 @@
  * s25f.c - Helper functions for Spansion S25FL and S25FS SPI flash chips.
  * Uses 24 bit addressing for the FS chips and 32 bit addressing for the FL
  * chips (which is required by the overlaid sector size devices).
- * TODO: Implement fancy hybrid sector architecture helpers.
  */
 
-#include <stdlib.h>
 #include "platform/string.h"
 
 #include "chipdrivers.h"
@@ -42,16 +40,16 @@
 #define CMD_WRAR_LEN	5
 
 #define CMD_RSTEN	0x66
-#define CMD_RST		0x99
 
 #define CR1NV_ADDR	0x000002
+#define CR1NV_TBPARM	BIT(2)
 #define CR1_BPNV_O	BIT(3)
 #define CR1_TBPROT_O	BIT(5)
 #define CR3NV_ADDR	0x000004
 #define CR3NV_20H_NV	BIT(3)
+#define S25FS_PARAM_SIZE	(32 * KiB)
 
 /* See "Embedded Algorithm Performance Tables for additional timing specs. */
-#define T_W		145 * 1000	/* NV register write time (145ms) */
 #define T_RPH		35		/* Reset pulse hold time (35us) */
 #define S25FS_T_SE	145 * 1000	/* Sector Erase Time (145ms) */
 #define S25FL_T_SE	130 * 1000	/* Sector Erase Time (130ms) */
@@ -84,39 +82,6 @@ static int s25f_legacy_software_reset(const struct flashctx *flash)
 
 	/* Allow time for reset command to execute. The datasheet specifies
 	 * Trph = 35us, double that to be safe. */
-	programmer_delay(flash, T_RPH * 2);
-
-	return 0;
-}
-
-/* "Legacy software reset" is disabled by default on S25FS, use this instead. */
-static int s25fs_software_reset(struct flashctx *flash)
-{
-	struct spi_command cmds[] = {
-	{
-		.writecnt	= 1,
-		.writearr	= (const uint8_t[]){ CMD_RSTEN },
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}, {
-		.writecnt	= 1,
-		.writearr	= (const uint8_t[]){ CMD_RST },
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}, {
-		.writecnt	= 0,
-		.writearr	= NULL,
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}};
-
-	int result = spi_send_multicommand(flash, cmds);
-	if (result) {
-		msg_cerr("%s failed during command execution\n", __func__);
-		return result;
-	}
-
-	/* Allow time for reset command to execute. Double tRPH to be safe. */
 	programmer_delay(flash, T_RPH * 2);
 
 	return 0;
@@ -182,62 +147,35 @@ static int s25fs_read_cr(const struct flashctx *flash, uint32_t addr)
 	return cfg;
 }
 
-/* "Write Any Register" instruction only supported on S25FS */
-static int s25fs_write_cr(const struct flashctx *flash,
-			  uint32_t addr, uint8_t data)
+/* Erase the 4 KiB parameter sectors that overlay the given D8h block */
+static int s25fs_erase_param_sectors(struct flashctx *flash, unsigned int addr, unsigned int blocklen)
 {
-	struct spi_command cmds[] = {
-	{
-		.writecnt	= JEDEC_WREN_OUTSIZE,
-		.writearr	= (const uint8_t[]){ JEDEC_WREN },
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}, {
-		.writecnt	= CMD_WRAR_LEN,
-		.writearr	= (const uint8_t[]){
-					CMD_WRAR,
-					(addr >> 16) & 0xff,
-					(addr >> 8) & 0xff,
-					(addr & 0xff),
-					data
-				},
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}, {
-		.writecnt	= 0,
-		.writearr	= NULL,
-		.readcnt	= 0,
-		.readarr	= NULL,
-	}};
+	int cr3 = s25fs_read_cr(flash, CR3NV_ADDR);
+	if (cr3 < 0)
+		return 1;
+	if (cr3 & CR3NV_20H_NV)
+		return 0;
 
-	int result = spi_send_multicommand(flash, cmds);
-	if (result) {
-		msg_cerr("%s failed during command execution at address 0x%"PRIx32"\n",
-			__func__, addr);
-		return -1;
+	int cr1 = s25fs_read_cr(flash, CR1NV_ADDR);
+	if (cr1 < 0)
+		return 1;
+
+	unsigned int param_base = 0;
+	if (cr1 & CR1NV_TBPARM)
+		param_base = flash->chip->total_size * KiB - S25FS_PARAM_SIZE;
+	if (param_base < addr || param_base >= addr + blocklen)
+		return 0;
+
+	for (unsigned int off = 0; off < S25FS_PARAM_SIZE; off += 4 * KiB) {
+		if (spi_block_erase_20(flash, param_base + off, 4 * KiB))
+			return 1;
 	}
 
-	programmer_delay(flash, T_W);
-	return s25f_poll_status(flash);
-}
-
-static int s25fs_restore_cr3nv(struct flashctx *flash, void *data)
-{
-	int ret = 0;
-
-	uint8_t cfg = *(uint8_t *)data;
-	free(data);
-
-	msg_cdbg("Restoring CR3NV value to 0x%02x\n", cfg);
-	ret |= s25fs_write_cr(flash, CR3NV_ADDR, cfg);
-	ret |= s25fs_software_reset(flash);
-	return ret;
+	return 0;
 }
 
 int s25fs_block_erase_d8(struct flashctx *flash, unsigned int addr, unsigned int blocklen)
 {
-	static int cr3nv_checked = 0;
-
 	struct spi_command erase_cmds[] = {
 	{
 		.writecnt	= JEDEC_WREN_OUTSIZE,
@@ -261,38 +199,6 @@ int s25fs_block_erase_d8(struct flashctx *flash, unsigned int addr, unsigned int
 		.readarr	= NULL,
 	}};
 
-	/* Check if hybrid sector architecture is in use and, if so,
-	 * switch to uniform sectors. */
-	if (!cr3nv_checked) {
-		uint8_t cfg = s25fs_read_cr(flash, CR3NV_ADDR);
-		if (!(cfg & CR3NV_20H_NV)) {
-			s25fs_write_cr(flash, CR3NV_ADDR, cfg | CR3NV_20H_NV);
-			s25fs_software_reset(flash);
-
-			cfg = s25fs_read_cr(flash, CR3NV_ADDR);
-			if (!(cfg & CR3NV_20H_NV)) {
-				msg_cerr("%s: Unable to enable uniform "
-					"block sizes.\n", __func__);
-				return 1;
-			}
-
-			msg_cdbg("\n%s: CR3NV updated (0x%02x -> 0x%02x)\n",
-					__func__, cfg,
-					s25fs_read_cr(flash, CR3NV_ADDR));
-
-			/* Restore CR3V when flashrom exits */
-			uint8_t *data = calloc(1, sizeof(uint8_t));
-			if (!data) {
-				msg_cerr("Out of memory!\n");
-				return 1;
-			}
-			*data = cfg;
-			register_chip_restore(s25fs_restore_cr3nv, flash, data);
-		}
-
-		cr3nv_checked = 1;
-	}
-
 	int result = spi_send_multicommand(flash, erase_cmds);
 	if (result) {
 		msg_cerr("%s failed during command execution at address 0x%x\n",
@@ -301,7 +207,11 @@ int s25fs_block_erase_d8(struct flashctx *flash, unsigned int addr, unsigned int
 	}
 
 	programmer_delay(flash, S25FS_T_SE);
-	return s25f_poll_status(flash);
+	result = s25f_poll_status(flash);
+	if (result)
+		return result;
+
+	return s25fs_erase_param_sectors(flash, addr, blocklen);
 }
 
 int s25fl_block_erase(struct flashctx *flash, unsigned int addr, unsigned int blocklen)
