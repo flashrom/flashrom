@@ -922,3 +922,15 @@ void write_chip_bad_status_test(void **state)
 
 	free(newcontents);
 }
+
+void chip_voltage_mismatch_test(void **state)
+{
+	(void) state; /* unused */
+	struct registered_master mst = { .buses_supported = BUS_SPI, .spi.io_voltage = 3300 };
+	struct flashchip chip = { .voltage = { 1650, 2000 } };
+	struct flashctx flash = { .chip = &chip, .mst = &mst };
+
+	assert_true(chip_voltage_mismatch(&flash));
+	chip.voltage = (struct voltage){ 2700, 3600 };
+	assert_false(chip_voltage_mismatch(&flash));
+}

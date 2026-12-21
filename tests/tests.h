@@ -205,6 +205,7 @@ void verify_chip_with_dummyflasher_test_success(void **state);
 void erase_chip_bad_status_test(void **state);
 void read_chip_bad_status_test(void **state);
 void write_chip_bad_status_test(void **state);
+void chip_voltage_mismatch_test(void **state);
 
 /* chip_wp.c */
 void invalid_wp_range_dummyflasher_test_success(void **state);

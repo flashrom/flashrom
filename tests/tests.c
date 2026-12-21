@@ -691,6 +691,7 @@ int main(int argc, char *argv[])
 		cmocka_unit_test(erase_chip_bad_status_test),
 		cmocka_unit_test(read_chip_bad_status_test),
 		cmocka_unit_test(write_chip_bad_status_test),
+		cmocka_unit_test(chip_voltage_mismatch_test),
 	};
 	ret |= cmocka_run_group_tests_name("chip.c tests", chip_tests, NULL, NULL);
 

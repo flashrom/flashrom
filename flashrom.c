@@ -1262,6 +1262,14 @@ static probe_func_t *lookup_probe_func_ptr(const struct flashchip *chip)
 	return NULL;
 }
 
+bool chip_voltage_mismatch(const struct flashctx *flash)
+{
+	const struct voltage *range = &flash->chip->voltage;
+	const unsigned int prog_voltage = (flash->mst->buses_supported & BUS_SPI) ? flash->mst->spi.io_voltage : 0;
+
+	return prog_voltage && range->max && (prog_voltage < range->min || prog_voltage > range->max);
+}
+
 /*
  * Probes the entries in flashchips array one by one, starting from `startchip` index.
  * Probing keeps going until first match found or end of array reached.
@@ -1377,6 +1385,16 @@ notfound:
 			  PRIxPTR_WIDTH, flash->physical_memory);
 	else
 		msg_cinfo("on %s.\n", programmer->name);
+
+	if (chip_voltage_mismatch(flash)) {
+		const struct voltage *range = &flash->chip->voltage;
+		const unsigned int prog_voltage = mst->spi.io_voltage;
+		msg_cwarn("Chip \"%s\" runs at %u.%03u-%u.%03u V, but %s drives %u.%03u V.\n"
+			  "Make sure the programmer uses the correct voltage before reading or writing.\n",
+			  flash->chip->name, range->min / 1000, range->min % 1000,
+			  range->max / 1000, range->max % 1000,
+			  programmer->name, prog_voltage / 1000, prog_voltage % 1000);
+	}
 
 	/* Flash registers may more likely not be mapped if the chip was forced.
 	 * Lock info may be stored in registers, so avoid lock info printing. */

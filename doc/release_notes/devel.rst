@@ -18,6 +18,15 @@ output is a terminal. Set the ``NO_COLOR`` environment variable to a non-empty
 value to disable it. The log file written by ``-o`` is never colored. Color
 output is not implemented on Windows.
 
+Chip voltage warning
+--------------------
+
+After probing, flashrom warns when the programmer drives a voltage outside the
+chip's supply range, for example a 1.8 V chip on a CH347, which runs its I/O at
+3.3 V. Such a chip answers the probe but can be damaged by a full read or write
+at that level. The check covers CH347, Dediprog and PICkit2 (the level set with
+``voltage=``) and J-Link (the measured target voltage).
+
 Forced reads use the regular read path
 --------------------------------------
 
