@@ -459,8 +459,8 @@ int flashrom_flash_probe_v2(struct flashrom_flashctx *flashctx,
 	free(matched_chips);
 
 	matched_names[all_matched_count] = NULL;
-	matched_names = realloc(matched_names, (all_matched_count + 1) * sizeof(char*));
-	*all_matched_names = matched_names;
+	const char **shrunk = realloc(matched_names, (all_matched_count + 1) * sizeof(*matched_names));
+	*all_matched_names = shrunk ? shrunk : matched_names;
 
 	int ret = (startchip == ERROR_FLASHROM_PROBE_INTERNAL_ERROR) ? -1 : (int) all_matched_count;
 
