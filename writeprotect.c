@@ -178,7 +178,8 @@ static enum flashrom_wp_result write_wp_bits(struct flashctx *flash, struct wp_b
 	uint8_t write_masks[MAX_REGISTERS];	/* masks of written bits */
 	get_wp_bits_reg_values(reg_values, bit_masks, write_masks, &flash->chip->reg_bits, bits);
 
-	/* Write each register whose value was updated */
+	/* Compute target values from the registers as read before any write */
+	uint8_t targets[MAX_REGISTERS];
 	for (enum flash_reg reg = STATUS1; reg < MAX_REGISTERS; reg++) {
 		if (!write_masks[reg])
 			continue;
@@ -187,15 +188,22 @@ static enum flashrom_wp_result write_wp_bits(struct flashctx *flash, struct wp_b
 		if (wp_read_register(flash, reg, &value))
 			return FLASHROM_WP_ERR_READ_FAILED;
 
-		/* Skip unnecessary register writes */
-		uint8_t actual = value & write_masks[reg];
-		uint8_t expected = reg_values[reg] & write_masks[reg];
-		if (actual == expected)
+		targets[reg] = (value & ~write_masks[reg]) | (reg_values[reg] & write_masks[reg]);
+	}
+
+	/* Write each register that differs from its target, a lower register write can clobber it */
+	for (enum flash_reg reg = STATUS1; reg < MAX_REGISTERS; reg++) {
+		if (!write_masks[reg])
 			continue;
 
-		value = (value & ~write_masks[reg]) | expected;
+		uint8_t value;
+		if (wp_read_register(flash, reg, &value))
+			return FLASHROM_WP_ERR_READ_FAILED;
 
-		if (wp_write_register(flash, reg, value))
+		if (value == targets[reg])
+			continue;
+
+		if (wp_write_register(flash, reg, targets[reg]))
 			return FLASHROM_WP_ERR_WRITE_FAILED;
 	}
 
