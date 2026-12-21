@@ -1359,8 +1359,14 @@ notfound:
 	if (!flash->chip)
 		return ERROR_FLASHROM_PROBE_NO_CHIPS_FOUND;
 
-	if (init_default_layout(flash) < 0)
+	if (init_default_layout(flash) < 0) {
+		unmap_flash(flash);
+		flashrom_layout_release(flash->default_layout);
+		flash->default_layout = NULL;
+		free(flash->chip);
+		flash->chip = NULL;
 		return ERROR_FLASHROM_PROBE_INTERNAL_ERROR;
+	}
 
 	tmp = flashbuses_to_text(flash->chip->bustype);
 	msg_cinfo("%s %s flash chip \"%s\" (%d kB, %s) ", force ? "Assuming" : "Found",
