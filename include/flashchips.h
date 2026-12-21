@@ -881,6 +881,7 @@
 #define SPANSION_S25FL128L	0x6018
 #define SPANSION_S25FL256L	0x6019
 #define SPANSION_S25FL512S_UL	0x02200080  /* Uniform Large (256kB) sectors */
+#define SPANSION_S25FS064S	0x0217
 #define SPANSION_S25FS128S_L	0x20180081  /* Large sectors. */
 #define SPANSION_S25FS128S_S	0x20180181  /* Small sectors. */
 #define SPANSION_S25FS256S_L	0x02190081  /* Large sectors. */
