@@ -248,6 +248,8 @@ char *extract_programmer_param_str(const struct programmer_cfg *cfg, const char 
 
 struct spi_master {
 	uint32_t features;
+	/* I/O voltage in mV the master drives, 0 when unknown */
+	uint16_t io_voltage;
 	unsigned int max_data_read; // (Ideally,) maximum data read size in one go (excluding opcode+address).
 	unsigned int max_data_write; // (Ideally,) maximum data write size in one go (excluding opcode+address).
 	int (*command)(const struct flashctx *flash, unsigned int writecnt, unsigned int readcnt,

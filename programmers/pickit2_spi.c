@@ -437,7 +437,9 @@ static int pickit2_spi_init(const struct programmer_cfg *cfg)
 		goto init_err_cleanup_exit;
 	}
 
-	return register_spi_master(&spi_master_pickit2, pickit2_data);
+	struct spi_master mst = spi_master_pickit2;
+	mst.io_voltage = millivolt;
+	return register_spi_master(&mst, pickit2_data);
 
 init_err_cleanup_exit:
 	pickit2_shutdown(pickit2_data);

@@ -1250,6 +1250,7 @@ static int dediprog_init(const struct programmer_cfg *cfg)
 	if (dediprog_set_leds(LED_NONE, dp_data))
 		goto init_err_cleanup_exit;
 
+	spi_master_dediprog.io_voltage = millivolt;
 	return register_spi_master(&spi_master_dediprog, dp_data);
 
 init_err_cleanup_exit:

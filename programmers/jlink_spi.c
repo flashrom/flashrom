@@ -534,7 +534,9 @@ static int jlink_spi_init(const struct programmer_cfg *cfg)
 	if (!deassert_cs(jlink_data))
 		goto init_err;
 
-	return register_spi_master(&spi_master_jlink_spi, jlink_data);
+	struct spi_master mst = spi_master_jlink_spi;
+	mst.io_voltage = hwstat.target_voltage;
+	return register_spi_master(&mst, jlink_data);
 
 init_err:
 	if (jaylink_devh)
