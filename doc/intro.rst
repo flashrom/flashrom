@@ -2,7 +2,7 @@
 chips. It is designed to flash BIOS/EFI/coreboot/firmware/optionROM images on mainboards,
 network/graphics/storage controller cards, and various other programmer devices.
 
-* Supports more than 627 flash chips, 407 chipsets, 539 mainboards, 94 PCI devices,
+* Supports more than 1000 flash chips, 407 chipsets, 539 mainboards, 94 PCI devices,
   30 USB devices and various parallel/serial port-based programmers.
   For more information, see the pages under :doc:`/supported_hw/index`.
 

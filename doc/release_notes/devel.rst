@@ -192,6 +192,33 @@ SFDP support for 4-byte instructions
 
 * Unit tests covering all the above.
 
+SFDP selects among chips sharing an ID
+======================================
+
+Several chip definitions can share one JEDEC ID, for example a newer
+revision that kept the ID of the part it replaced. When a probe matches more
+than one SPI definition with the same ID, flashrom now reads the SFDP tables
+of the chip and compares them with each candidate:
+
+* A definition is ruled out when SFDP contradicts it, for example by a
+  different size or by a fingerprint that does not match.
+* A definition whose fingerprint matches wins over definitions without one.
+* A definition without a fingerprint is selected only when it is the single
+  candidate left.
+
+When one definition remains, flashrom uses it and prints which one it selected
+among the candidates. Otherwise every matching name is listed as before, and
+the chip is chosen with ``-c``.
+
+The fingerprint is the new ``.sfdp`` field of the chip definition. It can say
+whether the chip has SFDP at all, the expected SFDP revision, the length of the
+basic flash parameter table, and masked values of its double words. See
+:doc:`/contrib_howtos/how_to_add_new_chip` for details.
+
+Definitions with a fingerprint: EN25QH32, EN25QH32B, EN25QH64, EN25QH64A,
+GD25LD20C/GD25LD20E, GD25LE20C/GD25LE20E/GD25LQ20C/GD25LQ20E, M45PE80,
+MT25QU01G, MX25L12805D, N25Q00A..1G, W25Q256JV_Q, W25Q80RV, XM25QH80B.
+
 GitHib mirror
 =============
 
