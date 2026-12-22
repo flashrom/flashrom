@@ -236,6 +236,88 @@ bit values. It is required for write-protect operations on the chip.
 
 Check for definition of ``enum decode_range_func`` and ``lookup_decode_range_func_ptr`` for available options and source code.
 
+SFDP fingerprint
+================
+
+SFDP (Serial Flash Discoverable Parameters, JEDEC JESD216) is a set of tables that many SPI chips return
+for opcode ``0x5a``. The basic flash parameter table among them describes the size, erase types and
+other properties of the chip.
+
+Some chips share their JEDEC ID with a different chip, often an older revision of the same family.
+Probing by ID alone cannot tell them apart, and flashrom then asks the user to pick one with ``-c``.
+The ``.sfdp`` field describes what the SFDP of the chip looks like, so that flashrom can select the
+right definition on its own. See ``struct sfdp_fingerprint`` in ``include/flash.h``.
+
+When does a chip need it
+------------------------
+
+``.sfdp`` is optional. Leave it out when no other definition shares the ID of your chip: the chip is
+probed and works exactly the same without it.
+
+Add it when two or more definitions share one ID and their SFDP differs. Each value has to hold for
+every chip and revision the definition covers, so it should come from the datasheet or from SFDP read
+out of real chips. Add a one-line comment saying what the value tells apart.
+
+How it is used
+--------------
+
+When a probe matches several definitions with the same ID, flashrom reads the SFDP of the chip and
+checks each candidate:
+
+* SFDP contradicts a definition when the size differs, or when any value of ``.sfdp`` does not match.
+  That definition is ruled out.
+* SFDP confirms a definition when it matches a ``.sfdp`` that is set.
+* A definition without ``.sfdp`` is only checked for its size.
+
+A single confirmed definition is selected. A definition without ``.sfdp`` is selected only when nothing
+is confirmed and it is the only candidate left. In every other case all matching names are listed,
+as before. ``flashrom -V`` prints how SFDP judged each candidate.
+
+Fields
+------
+
+* ``.support``: ``SFDP_SUPPORTED`` when the chip has SFDP, ``SFDP_UNSUPPORTED`` when it has none.
+  The default ``SFDP_UNSPECIFIED`` accepts both.
+* ``.rev_min`` and ``.rev_max``: inclusive range of the SFDP minor revision, which is byte 4 of the SFDP
+  header (``0x05`` is JESD216A, ``0x06`` is JESD216B and so on). Checked when ``.rev_max`` is set,
+  use ``0xff`` for "this revision or later".
+* ``.bfpt_dwords``: length of the basic flash parameter table in double words, for example 9 for JESD216,
+  16 for JESD216A and JESD216B, and more for later revisions.
+* ``.match``: up to four double words of the basic flash parameter table, each given as
+  ``{dword, mask, value}``. ``dword`` counts from 1, as in the JESD216 document.
+
+Examples
+--------
+
+An older chip without SFDP, sharing its ID with later chips that have it::
+
+    /* Predates SFDP, unlike the later parts sharing its ID */
+    .sfdp = { .support = SFDP_UNSUPPORTED },
+
+The newer chip in such a pair::
+
+    /* SFDP tells it apart from M45PE80 sharing its ID */
+    .sfdp = { .support = SFDP_SUPPORTED },
+
+Two chips that differ in the length of their basic flash parameter table::
+
+    /* SFDP: JESD216 basic table of 9 double words */
+    .sfdp = { .bfpt_dwords = 9 },
+
+A chip that implements JESD216A or later, while the older chip with its ID implements an earlier revision::
+
+    /* JESD216A or later, W25Q256FV predates it */
+    .sfdp = { .rev_min = 0x05, .rev_max = 0xff },
+
+Two chips that differ in a single bit, here bit 3 of the first double word (volatile status register
+block protect bits)::
+
+    /* SFDP: status register block protect bits are non-volatile */
+    .sfdp = { .match = { {1, BIT(3), 0} } },
+
+    /* SFDP: status register block protect bits are volatile */
+    .sfdp = { .match = { {1, BIT(3), BIT(3)} } },
+
 Test your changes
 =================
 
