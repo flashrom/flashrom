@@ -139,25 +139,33 @@ mocks = [
   '-Wl,--gc-sections',
 ]
 
-threads_dep = dependency('threads')
+# The unit tests replace functions with mocks using the --wrap option of GNU
+# compatible linkers. Other linkers, such as the one on macOS, do not have it.
+if cc.has_link_argument('-Wl,--wrap=strdup')
+  threads_dep = dependency('threads')
 
-flashrom_tests = executable('flashrom_unit_tests',
-  test_srcs,
-  c_args : [
-    cargs,
-    '-ffunction-sections',
-    '-fdata-sections',
-    '-U_FORTIFY_SOURCE',
-    '-DFLASHROM_TEST',
-  ],
-  export_dynamic : true,
-  link_args : mocks + link_args,
-  dependencies : [cmocka_dep, flashrom_test_dep, threads_dep],
-)
-test('cmocka test flashrom', flashrom_tests)
+  flashrom_tests = executable('flashrom_unit_tests',
+    test_srcs,
+    c_args : [
+      cargs,
+      '-ffunction-sections',
+      '-fdata-sections',
+      '-U_FORTIFY_SOURCE',
+      '-DFLASHROM_TEST',
+    ],
+    export_dynamic : true,
+    link_args : mocks + link_args,
+    dependencies : [cmocka_dep, flashrom_test_dep, threads_dep],
+  )
+  test('cmocka test flashrom', flashrom_tests)
 
-if get_option('llvm_cov').enabled()
-  run_target('llvm-cov-tests', command : ['../scripts/llvm-cov', flashrom_tests])
+  if get_option('llvm_cov').enabled()
+    run_target('llvm-cov-tests', command : ['../scripts/llvm-cov', flashrom_tests])
+  endif
+elif get_option('tests').enabled()
+  error('The unit tests need a linker that supports --wrap')
+else
+  warning('Linker does not support --wrap, not building flashrom_unit_tests')
 endif
 
 # Creating a second test executable which runs tests as if it is an external
